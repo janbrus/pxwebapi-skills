@@ -17,11 +17,12 @@ scb-pxwebapi-v2/
 ├── SKILL.md                  # Huvudinstruktioner och arbetsflöde
 ├── README.md                 # Denna fil
 ├── CHANGELOG.md              # Ändringslogg — gällande version står i SKILL.md-frontmatter (metadata.version)
-├── scb-pxwebapi-v2-skill.zip # Färdigpackad skill — ladda upp i Claude.ai, eller packa upp i .agents/skills/ för ChatGPT/Codex
+├── scb-pxwebapi-v2-skill.skill # Färdigpackad skill — ladda upp i Claude
+├── scb-pxwebapi-v2-skill.zip # Samma paket som .skill — packa upp i .claude/skills/, eller i .agents/skills/ för ChatGPT/Codex
 ├── references/
 │   ├── json-stat2.md         # json-stat2 så som SCB levererar det: sju läsregler först, sedan fälten, obligatoriska noter på tre nivåer, status och länkar
 │   ├── mcp-tools.md          # Mappning till @jarib/pxweb-mcp och verktygens begränsningar mot SCB
-│   ├── output-formats.md     # Till Excel (csv-recept), csv:ns teckenkodning, outputFormatParams, heading/stub
+│   ├── output-formats.md     # Till Excel (xlsx med stub), csv:ns teckenkodning, outputFormatParams, heading/stub
 │   ├── search-syntax.md      # Lucene-baserad söksyntax för /tables?query=
 │   └── troubleshooting.md    # Från felsvar till orsak: title-tabell, 404 med HTML-sida, 429, 500, 503, för många celler
 └── docs/                     # Tillägg: följer inte med i zip:en
@@ -36,7 +37,7 @@ scb-pxwebapi-v2/
 
 ### Claude.ai och Claude desktop
 
-1. Ladda ner `scb-pxwebapi-v2-skill.zip`, eller bygg den själv från repot:
+1. Ladda ner [scb-pxwebapi-v2-skill.skill](scb-pxwebapi-v2-skill.skill) (*Download raw file* på GitHub), eller bygg den själv från repot:
 
    ```bash
    scripts/build_zip.sh
@@ -44,16 +45,18 @@ scb-pxwebapi-v2/
 
    Paketet innehåller endast de användarvända filerna (`SKILL.md`, `README.md`, `CHANGELOG.md`, `references/`) plus `LICENSE` under toppmappen `scb-pxwebapi-v2/`.
 
-2. Gå till **Settings > Skills** → **+ Add** → **Upload skill**
-3. Välj ZIP-filen
+2. Gå till **Settings → Plugins → Browse plugins → Add → Upload plugin**
+3. Välj `.skill`-filen
 
-![Installere en skill: Download raw file på GitHub, deretter Settings > Skills > Add > Upload skill i Claude](../docs/img/claude-install-skill.png)
+Menyerna är från Claude desktop (december 2026). `.zip`-filen är samma paket, och båda kan användas.
+
+![Installera en skill: Download raw file på GitHub, sedan Settings → Plugins → Browse plugins → Add → Upload plugin i Claude](../docs/img/claude-install-skill.png)
 
 Under **Settings > Capabilities** måste *Cloud code execution and file creation* vara på. Ska skillen hämta data själv, utan MCP-server, slår du också på *Allow network egress* och lägger till `*.scb.se` under *Additional allowed domains*. 
 
-För att uppdatera laddar du ner den nya ZIP-filen, öppnar skillen under **Settings > Skills** och väljer **⋮** → **Replace**. 
+För att uppdatera laddar du ner den nya `.zip`-filen, går till **Settings → Plugins**, klickar på **⋯** vid skillen → **Upload new version** och väljer filen.
 
-![Uppdatera en skill: ⋮ > Replace på skillsiden](../docs/img/claude-replace-skill.png)
+![Uppdatera en skill: Settings → Plugins, ⋯ vid skillen → Upload new version](../docs/img/claude-replace-skill.png)
 
 ### Claude Code
 

@@ -1,6 +1,6 @@
 # Statistics Finland — PxWeb database service API (PxWebApi v1)
 
-> Official statistics of Finland from Statistics Finland (Tilastokeskus). The PxWebApi v1 API at `https://pxdata.stat.fi/PxWeb/api/v1/{lang}`, where `{lang}` is `fi`, `sv` or `en`, needs no key and serves 11 databases, StatFin being the main one. Data are licensed CC BY 4.0. Table metadata is read with GET; data are fetched with POST only.
+> Official statistics of Finland from Statistics Finland (Tilastokeskus). The PxWebApi v1 API at `https://pxdata.stat.fi/PxWeb/api/v1/{lang}`, where `{lang}` is `fi`, `sv` or `en`, needs no key and serves several databases, StatFin being the main one. Data are licensed CC BY 4.0. Table metadata is read with GET; data are fetched with POST only.
 
 Draft proposal, not published by Statistics Finland. Suggested location: https://pxdata.stat.fi/llms.txt. Condensed from the generic PxWebApi v1 agent skill (https://github.com/janbrus/pxwebapi-skills); every request and response described below was checked live on 2026-09-27.
 
@@ -39,7 +39,7 @@ Rules for agents using this API:
 
 ## Example requests
 
-- [Databases](https://pxdata.stat.fi/PxWeb/api/v1/en): the 11 databases on this server
+- [Databases](https://pxdata.stat.fi/PxWeb/api/v1/en): the databases on this server
 - [Search StatFin](https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin?query=population): tables whose titles or values match "population"
 - [Search by region code](https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin?query=KU091&filter=codes): tables with Helsinki (`KU091`) among their value codes
 - [Subject level](https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/vaerak): the tables on population structure
@@ -47,7 +47,7 @@ Rules for agents using this API:
 
 ## Optional
 
-- [Statistical databases](https://stat.fi/en/services/statistical-data-services/statistical-databases): what each of the 11 databases contains
+- [Statistical databases](https://stat.fi/en/services/statistical-data-services/statistical-databases): what each database contains
 - [Discontinued tables](https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin_Passiivi): the StatFin_Passiivi database
 - [PxWeb web interface](https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin): the human-facing table browser; "Make this table available in your application" at the foot of a table shows a ready-made API query
 - [Paid databases](https://pxhopea2.stat.fi/PxWeb/pxweb/en/): the same API with credentials; see the API guide

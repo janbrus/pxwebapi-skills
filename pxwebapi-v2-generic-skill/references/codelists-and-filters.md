@@ -126,15 +126,15 @@ Wildcards can be combined with explicit codes in the same valueCodes array:
 
 ### Time formats
 
-The format in valueCodes must match the table's `timeUnit` — and **the period letter is a per-installation (and per-language) choice**. Verified forms, 2026-09-08:
+The format in valueCodes must match the table's `timeUnit` — and **the period letter is a per-installation (and per-language) choice**. Verified forms, 2026-09-08 (Oslo kommune 2026-11-26):
 
-| timeUnit | SSB | SCB | Latvia |
-|---|---|---|---|
-| Annual | `2024` | `2024` | `2024` |
-| Monthly | `2024M06` | `2024M06` | `2026M04` |
-| Quarterly | `2024K2` | `2020K4` | `2026Q2` |
-| Weekly | `2026U35` | `2026V30` | `2026W13` |
-| Other | — | — | `Time01` (not a date at all) |
+| timeUnit | SSB | SCB | Latvia | Oslo kommune |
+|---|---|---|---|---|
+| Annual | `2024` | `2024` | `2024` | `2026` |
+| Monthly | `2024M06` | `2024M06` | `2026M04` | `2025M12` |
+| Quarterly | `2024K2` | `2020K4` | `2026Q2` | — |
+| Weekly | `2026U35` | `2026V30` | `2026W13` | — |
+| Other | — | — | `Time01` (not a date at all) | `2025/26`, `2011/2012`, `2008-2012`, irregular years |
 
 Only the annual and monthly forms are universal. Quarters are `K` in the Nordic installations and `Q` at Latvia; weeks use three different letters on three installations, so a `W` written from habit returns `Non-existent value` at SSB and SCB. **Read the codes from `category.index` before writing a time filter** — they are the only reliable source.
 

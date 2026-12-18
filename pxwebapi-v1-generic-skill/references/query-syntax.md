@@ -1,9 +1,10 @@
 # The v1 query body and filter syntax
 
-Everything about the JSON you POST to a table URL. All examples verified live on 2026-08-28 against
-`https://data.ssb.no/api/v0/no/table/07459` (SSB),
-`https://api.scb.se/OV0104/v1/doris/sv/ssd/BE/BE0101/BE0101A/BefolkManadCKM` (SCB) and
-`https://bank.stat.gl/api/v1/en/Greenland/BE/BE01/BE0125/BEXST8.px` (Statistics Greenland).
+Everything about the JSON you POST to a table URL. The examples were verified live on 2026-08-28 against
+`https://data.ssb.no/api/v0/no/table/07459` (SSB) and
+`https://bank.stat.gl/api/v1/en/Greenland/BE/BE01/BE0125/BEXST8.px` (Statistics Greenland), and on
+2026-12-17 against `https://pxdata.stat.fi/PXWeb/api/v1/en/StatFin` (Statistics Finland) and
+`https://px.hagstofa.is/pxen/api/v1/en/Ibuar` (Statistics Iceland).
 
 ---
 
@@ -218,19 +219,24 @@ The rules, from the PxWeb 1.0 specification and confirmed live:
 **The two routes to a total can coexist, and metadata will not tell you which you have.** In
 Greenland's `BEXST8.px` the `age` variable carries both an explicit `-1` = "Total" among its
 `values` *and* `elimination: true`; selecting `-1` and omitting the variable return the same
-figure (verified). At the other extreme, SSB's `Kjonn` in 07459 has no total in `values` and no
-way to obtain one except omission, while SCB lists an explicit `TotSA`/`TotSa` code. Scan
-`valueTexts` for a "Total" / "I alt" / "Hele landet" entry before deciding which route a table
+figure (verified). Statistics Finland's `SSS` = "Total" works the same way. The two extremes:
+
+- **Only omission:** SSB's `Kjonn` in 07459 has no total in `values`.
+- **Only the explicit code:** Statistics Iceland's `MAN00101.px` has `Total` on `Kyn` and `-1` on
+  `Aldur`, and no `elimination` on either. Omit `Aldur`, and you get all 111 values, the total
+  among them. Their sum is exactly double the population.
+
+Scan `valueTexts` for a "Total" / "I alt" / "Hele landet" entry before deciding which route a table
 needs — rule 1 above fires only when such a value exists.
 
 Two verified illustrations:
 
 ```
-POST .../ssd/BE/BE0101/BE0101A/BefolkManadCKM   {"query": [{"code": "Tid", …top 1}], …}
-  Region (elimination: true) → gone from the response
-  Kon    (elimination: true) → gone from the response
-  Alder  (elimination absent → false) → all 134 age values returned
-  → id: ["Alder", "ContentsCode", "Tid"], size: [134, 1, 1]
+POST https://pxdata.stat.fi/PXWeb/api/v1/en/StatFin/tyti/135y.px
+     {"query": [{"code": "contentscode", …item "tyti-Vaesto"}, {"code": "timeperiod_m", …top 1}], …}
+  sukupuoli_9_20180101 (sex, elimination: true) → gone from the response
+  ikaryhma_19_20190101 (age group, elimination absent → false) → all 9 age groups returned
+  → id: ["timeperiod_m", "ikaryhma_19_20190101", "contentscode"], size: [1, 9, 1]
 ```
 
 ```
@@ -248,11 +254,12 @@ Consequences worth planning around:
 - **Omitting the time variable is a feature.** It returns the full series including periods that
   do not exist yet, which is how "whole time series" queries survive new publications.
 - **Omitting a non-eliminable breakdown is a trap.** It silently multiplies your cell count by
-  that variable's size and can push you over the limit.
+  that variable's size and can push you over the limit. Do not sum the values to get a total
+  either: they may overlap (`15-74` and `15-64` in `135y.px`) or include the total itself.
 - **The total is often not a selectable code.** Where `elimination: true`, omission is usually the
-  only way to get the total. Some installations do publish an explicit total code (SCB uses
-  `TotSA` on `Alder`, `TotSa` on `Kon`; SSB's `Kjonn` uses `0` in some tables and has no total in
-  others) — check `valueTexts` before assuming either way.
+  only way to get the total. Some installations do publish an explicit total code (Statistics
+  Finland uses `SSS` on sex, age and region; SSB's `Kjonn` uses `0` in some tables and has no total
+  in others) — check `valueTexts` before assuming either way.
 
 ---
 

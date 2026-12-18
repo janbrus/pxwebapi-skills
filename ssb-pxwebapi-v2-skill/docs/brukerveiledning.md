@@ -2,14 +2,14 @@
 
 Denne veiledningen forklarer hvordan du bruker Claude-skillen for SSBs Statistikkbank.
 
-Skillen vedlikeholdes på <https://github.com/janbrus/pxwebapi-skills/tree/main/ssb-pxwebapi-v2-skill>; denne veiledningen ligger i `docs/` der. Denne veiledningen dekker **v1.7.0**. Sjekk repoet for nyere versjon og endringslogg.
+Skillen vedlikeholdes på <https://github.com/janbrus/pxwebapi-skills/tree/main/ssb-pxwebapi-v2-skill>; denne veiledningen ligger i `docs/` der. Denne veiledningen dekker **v1.7.1**. Sjekk repoet for nyere versjon og endringslogg.
 
 ## Forutsetninger
 
 Du trenger:
 
 1. **Claude Pro, Max, Team eller Enterprise** — skills krever betalt plan
-2. **Skillen installert** — lastet opp som ZIP under Settings > Skills → + Add → Upload skill ([skjermbilde](../../docs/img/claude-install-skill.png))
+2. **Skillen installert** — lastet opp som `.skill`-fil under Settings → Plugins → Browse plugins → Add → Upload plugin ([skjermbilde](../../docs/img/claude-install-skill.png))
 3. **Code execution aktivert** — *Cloud code execution and file creation* under Settings > Capabilities
 4. **`*.ssb.no` tillatt i nettverksinnstillingene** (domain allowlist) se under
 

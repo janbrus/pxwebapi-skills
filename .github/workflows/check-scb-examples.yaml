@@ -3,6 +3,8 @@
 # Port av check-tables.yaml (SSB-skillen). SCB-skillen har ingen common-tables.md, så kun
 # eksempelsjekkeren og zip-synk kjøres. Skriptene antar at skillmappa er
 # arbeidskatalog, derfor working-directory nedenfor.
+#
+# zip-sync sjekker i tillegg med cmp at scb-pxwebapi-v2-skill.skill er byte-lik zip-en.
 name: Validate scb-pxwebapi-v2-skill
 
 on:
@@ -14,6 +16,7 @@ on:
       - 'scb-pxwebapi-v2-skill/references/**'
       - 'scb-pxwebapi-v2-skill/scripts/**'
       - 'scb-pxwebapi-v2-skill/scb-pxwebapi-v2-skill.zip'
+      - 'scb-pxwebapi-v2-skill/scb-pxwebapi-v2-skill.skill'
       - '.github/workflows/check-scb-examples.yaml'
       - 'LICENSE'
   pull_request:
@@ -24,6 +27,7 @@ on:
       - 'scb-pxwebapi-v2-skill/references/**'
       - 'scb-pxwebapi-v2-skill/scripts/**'
       - 'scb-pxwebapi-v2-skill/scb-pxwebapi-v2-skill.zip'
+      - 'scb-pxwebapi-v2-skill/scb-pxwebapi-v2-skill.skill'
       - '.github/workflows/check-scb-examples.yaml'
       - 'LICENSE'
   workflow_dispatch:
@@ -47,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Verify scb-pxwebapi-v2-skill.zip matches working tree
+      - name: Verify scb-pxwebapi-v2-skill.zip matches working tree and scb-pxwebapi-v2-skill.skill matches the zip
         run: |
           bash scripts/build_zip.sh /tmp/fresh.zip
           mkdir /tmp/committed /tmp/fresh
@@ -55,3 +59,5 @@ jobs:
           unzip -q /tmp/fresh.zip -d /tmp/fresh
           diff -r /tmp/committed /tmp/fresh \
             || { echo '::error::scb-pxwebapi-v2-skill/scb-pxwebapi-v2-skill.zip er utdatert — kjør scripts/build_zip.sh i skillmappa og sjekk inn ny zip'; exit 1; }
+          cmp scb-pxwebapi-v2-skill.zip scb-pxwebapi-v2-skill.skill \
+            || { echo '::error::scb-pxwebapi-v2-skill/scb-pxwebapi-v2-skill.skill er ikke lik zip-en. Kjør scripts/build_zip.sh i skillmappa og sjekk inn begge'; exit 1; }

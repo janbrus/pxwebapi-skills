@@ -5,6 +5,93 @@ and the outcome of every sibling check. It is repo-internal and not in the ZIP. 
 short [`CHANGELOG.md`](CHANGELOG.md); every version appears in both files. Until 2026-10-03 this
 file *was* `CHANGELOG.md`, so older entries say "this changelog" where they mean this log.
 
+## 0.12.5 — 2026-12-14
+
+Sibling of `generic-pxweb-v2-skill` 0.12.0 (Oslo kommune added; the v2 skill now points here for v1 → v2
+translation, on the maintainer's choice of 2026-11-26 not to duplicate the guide). More v1 → v2 migrations are
+expected (maintainer). Verified live 2026-11-26, read-only.
+
+- `references/v1-vs-v2.md`, «Matching a v1 table to its v2 id»: the old text said `extension.px.tableid` carries
+  the v2 id. True at SCB. **Oslo kommune** v1 (`…/statbank/api/v1/no/db1/Befolkning/Folkemengde/OK-BEF001.px`):
+  `tableid` absent, `matrix` = `OK-BEF001` = the v2 id. In three subjects (Befolkning, Inntekt, Valgstatistikk) 34 of
+  49 v1 file names minus `.px` are among the 186 v2 ids of the default `/tables` list. The 15 others include
+  discontinued tables (OK-BEF004), older versions with a digit prefix and names with `_`: `OK_BEF038.px` (`tableid` and
+  `matrix` `OK-BEF038`), `1OK-BEF035.px` under «Tidligere versjoner» (`tableid` absent, `matrix` `OK-BEF035`). **Faroes** v1 (`fo_abgd_md_t.px`): `tableid` = `IB01031`,
+  `matrix` absent; v2 beta id `IB01031_FO_ABGD_MD_T`, and v2 `/tables?query=IB01031` finds it (1 hit).
+  v2 search for the v1 file name: SCB `BefolkningNy` → TAB638, `FolkmangdNov` → TAB1267, `BefolkningR1860N` →
+  TAB5890 (1 hit each); Faroes `fo_abgd_md_t` → 0 hits. SSB `07459` → `07459`
+- «When to prefer which», Migrating v1 → v2, three new points:
+  - Host: `/api/v2/config` gives 404 on `statbank.hagstova.fo` and `api.scb.se`; SSB serves v2 at
+    `data.ssb.no/api/pxwebapi/v2` (`/api/v2/config` 404), Oslo at `statistikkbanken.oslo.kommune.no/api/v2`
+    (`/api/pxwebapi/v2/config` 404)
+  - Codes: Oslo OK-BEF001, `top(1)` for Oslo i alt and Gamle Oslo: v1 `bosted` `301`/`30101`, `år` `36` (label
+    2026) → `[728714, 64920]`; v2 `bosted` `100000`/`1`, `år` `2026` → `[728714, 64920]`. v2 with `bosted=301` or
+    `år=36` gives 400 `Non-existent value`. The file names no code pair, so v1 eval scenario 6 is not leaked
+  - One-cell comparison: the check above
+- Tried and not written: v1 `agg:` at Oslo with the v2 codelist id `agg_alder_ettaarig__aldersgrupper.agg`, without
+  `agg_`, and as `agg:Aldersgrupper` — all three `Bad Request`. Whether Oslo's v1 accepts aggregations under another
+  name is unknown
+- **Slice 4 (same day): Oslo has v2.** `installations.md`: a paragraph after the Oslo entry (v2 on the same
+  host, prefer it unless the user wants v1, codes differ, pointer to `v1-vs-v2.md`). Oslo's v1 still answers
+  (`?config`: `maxValues` 1 000, `maxCells` 550 000, 50 calls per 10 s, unchanged). `SKILL.md` note on
+  installations that run both: «so do SCB and Oslo kommune». **Description:** Oslo kommune added to the list of
+  installations migrated to v2, plus «and for rewriting a v1 script for v2». The plan said to replace the list with
+  a general rule; the v2 skill's trigger test the same day showed agency names are what route (33/33 → 18/33
+  without them), so the list was extended instead. 962 → 1 015 characters (the Oslo URL was left out to stay under
+  1 024). Eval scenario 6: the task now asks for v1 explicitly («skriptet vårt bruker v1»), since without that the
+  right answer is to route to v2; a new success criterion that the answer mentions Oslo's v2 and its other codes
+- **Trigger test after the v1 change** (the v2 skill's 17-query set, which holds two v1 near-misses and two
+  migration queries; Sonnet 5.5, 3 runs, runner and `pxweb-lv` as in v2 0.12.0): 17/17, 33/33 trigger runs, 0/18
+  false triggers, the same as before the change. G-N4 (Finland v1 body) and G-N5 (Iceland) loaded this skill 3/3;
+  G-T7 and G-T9 (migration) loaded the v2 skill 3/3. Logs: `~/test/logs/2026-11-26-v1-to-v2/trigger/afterV1.*`.
+  No trigger set exists for this skill itself
+- Untouched: the sentence «SSB and SCB are the two relational installations, who can
+  runs both versions» under «Using v2 to fill v1's gaps» is untouched; Oslo now runs both too, but is file-based
+- Sibling check: the v2 skill's «Coming from v1» paragraph (0.12.0) states the host and the codes points briefly and
+  points here. SSB and SCB skills: not checked in this slice
+- **Addendum 2026-12-14: `.skill` beside `.zip`.** The maintainer tested Claude desktop on 2026-12-07. The first
+  install (Settings → Plugins → Browse plugins → Add → Upload plugin) accepts both `.zip` and `.skill`, but an update
+  (Settings → Plugins → ⋯ next to the skill → Upload new version) accepts only `.skill`. claude.ai in the browser was
+  not tested. Done in all six skills; the detail is in the SSB DEVLOG, 1.7.1.
+  - `scripts/build_zip.sh` copies the zip to `generic-pxweb-v1-skill.skill` from the same build, so the two are
+    byte-identical. `check-v1-zip.yaml`: the `.skill` is in `paths:`, and the job compares the two with `cmp`.
+  - `README.md`: install and update use `.skill` and the new menu paths. The `.zip` is for unpacking. The alt texts
+    are in English now. `CLAUDE.md`: the build line and CI.
+  - New test 2026-12-15 (maintainer): «Upload new version» now accepts `.zip` too. `README.md` says `.zip` for
+    updates, and that both can be used. `CHANGELOG.md` and the comment in `build_zip.sh` were corrected on 2026-12-17.
+  - The zip is built in this round, with all of 0.12.5 (maintainer, 2026-12-14).
+- **Addendum 2026-12-17: SCB is out of the lists of v1 installations** (maintainer). SCB's API page, read the same
+  day: «PxWebApi v1 kommer fungera fram till årsskiftet 2026/2027». SCB's v1 still answered `?config` that day.
+  - The SCB row is gone from `SKILL.md`, `README.md`, `references/installations.md` and the limits table in
+    `references/api-details.md`. Counts: 7 → 6 verified, 50 → 49 known, also in the root `README.md`, `CLAUDE.md` and
+    the two SVG drawings (text only; their version stamps are unchanged). `SKILL.md`, `README.md` and
+    `installations.md` say why SCB is missing and where its v2 is
+  - Left as they are: dated measurements that included SCB («all seven verified installations»), and facts about
+    SCB's v1 in `json-stat2.md`, `troubleshooting.md`, `px-files-and-classifications.md` and `v1-vs-v2.md`
+  - **The worked examples use Finland and Iceland instead of SCB** (maintainer: «bytt til Finland i eksemplene»).
+    Measured 2026-12-17, at least 3 s between calls. Finland, `https://pxdata.stat.fi/PXWeb/api/v1/en/StatFin`:
+    - `vaerak/11rd.px`: `SSS` = «Total» on sex and age, both `elimination: true`. Omitted and `SSS` both give
+      5 652 881
+    - `tyti/135y.px`, latest month, `tyti-Vaesto`, sex and age left out: `size` `[1, 9, 1]`. Age has no `elimination`,
+      and its nine groups overlap
+    - Iceland, `…/pxen/api/v1/en/Ibuar/mannfjoldi/1_yfirlit/yfirlit_mannfjolda/MAN00101.px`: no `elimination` on
+      `Kyn` or `Aldur`, both with a «Total» value. `Aldur` left out, 2026: 111 values, sum 788 648; `-1` alone gives
+      394 324. It replaces SCB's `TotSA` as the example of a total that only exists as a code, because `SSS` has
+      both routes in the Finnish tables checked
+    - Finland lists 10 databases now, not 11. The number is out of `installations.md` and `docs/llms-example-statfin.txt`
+    - `11ra.px` is not in any new example: eval scenario 1 asks about it
+  - Sibling check: `generic-pxweb-v2-skill` `installations.md` and «Coming from v1» now say that SCB closes v1 at the
+    turn of 2026/2027. `scb-pxwebapi-v2` `SKILL.md` mentions MCP servers on SCB's v1, true until then; not changed
+  - The zip and the `.skill` are rebuilt
+- **v2 on the known v1 installations, probed 2026-12-17:** `[version]` → `v2` in every URL template plus `/config`,
+  four other paths on the same host, and 34 guessed neighbour hosts. No new v2 installation. SSB and Oslo kommune have
+  v2 on the v1 host; SCB, Latvia and the Faroe beta on another, as already documented. 38 say no, 9 are unclear
+  because the v1 host itself does not answer (timeout, DNS, 503). One of those is the Faroes: 403 from the whole of
+  `statbank.hagstova.fo`, front page included, with any client. Cause unknown, and the skill is unchanged.
+  Script: `~/utils/pxweb-v2-probe/`
+  - Verified 2026-12-14: a build to scratch gives a byte-identical `.skill`, «Zip archive data», and only the top
+    folder `generic-pxweb-v1-skill`.
+
 ## 0.12.4 — 2026-10-23
 
 From the prompt audit of 2026-10-21 (`/claude-api prompt-audit`), carried out point by point on

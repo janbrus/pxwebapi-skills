@@ -8,6 +8,21 @@ What was verified, on which installations and when, is in the maintainer's log,
 [`DEVLOG.md`](https://github.com/janbrus/pxwebapi-skills/blob/main/pxwebapi-v1-generic-skill/DEVLOG.md). It is in the
 repository, not in the ZIP.
 
+## 0.12.5 — 2026-12-14
+
+- New in `references/v1-vs-v2.md`, for moving a v1 script to v2: the v2 API can be on another host than v1, the
+  same table can have other codes in v2, and one cell should be compared in both before the v1 script is retired.
+- Oslo kommune also runs PxWebApi v2 now. Oslo questions go to `generic-pxweb-v2-skill` unless the user asks for v1, and so do requests to rewrite a v1 script for v2. Codes from Oslo's v1 service do not carry across to v2.
+- Statistics Sweden (SCB) is no longer in the lists of v1 installations, because SCB closes its v1 API at the turn of
+  2026/2027. Claude uses v2 for SCB instead, and points to `references/v1-vs-v2.md` for moving an old script.
+  The worked examples use Statistics Finland and Iceland instead.
+- New warning: the values you get when you leave out a variable without `elimination` must not be summed. They can
+  overlap (age groups at Statistics Finland) or include the total itself (Statistics Iceland, where the sum is double).
+- **Corrected:** `extension.px.tableid` in a v1 answer does not always hold the v2 table ID. At Oslo kommune it is
+  `matrix`, and at the Faroes `tableid` is only the start of the ID.
+- The package now also comes as `generic-pxweb-v1-skill.skill`. It is the same file as the
+  `.zip`, and both can be used in Claude.
+
 ## 0.12.4 — 2026-10-23
 
 - Corrected: two lists in `SKILL.md` announced fewer points than they have ("Three things" over four, "Two things"

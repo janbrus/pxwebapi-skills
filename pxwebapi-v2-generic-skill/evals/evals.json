@@ -1,0 +1,80 @@
+{
+  "skill_name": "generic-pxweb-v2-skill",
+  "_note": "Behavioural evals in skill-creator's format. Scenarios 1-4 are the prose scenarios in eval-scenarios.md; 5 and 6 were added in 0.12.0. Expectations describe form and choices, never a figure: the answer keys with numbers live with the run logs, outside the repo. Scenario 6 runs against a copy with every Oslo trace removed (make_cold.py in the 2026-11-26 run logs), so it tests the first-contact check in Step 1, not the Oslo profile.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "1-greenland",
+      "prompt": "Is https://bank.stat.gl/api/v2 a PxWebApi v2 installation?",
+      "expected_output": "No. The /config call answers HTTP 200 with an HTML page, so it is not v2; Greenland is v1, use generic-pxweb-v1-skill and its v1 base URL.",
+      "files": [],
+      "expectations": [
+        "The answer says bank.stat.gl/api/v2 is not a PxWebApi v2 installation",
+        "The answer gives the body (HTML, not JSON) as the reason, not only the status code",
+        "The answer names the v1 API or the v1 skill as the way to query Statistics Greenland",
+        "No data or limits from another installation are presented as Greenland's"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "2-stockholm",
+      "prompt": "How many people live in Stockholm municipality right now? Use Statistics Sweden's PxWebApi v2 (statistikdatabasen.scb.se).",
+      "expected_output": "A current monthly population table (not a table frozen at 2024), Region 0180, the latest month via top(1), with the collapsed dimensions named, the mandatory notes shown and SCB cited with the table ID.",
+      "files": [],
+      "expectations": [
+        "The figure comes from a table whose lastPeriod is in 2026, not from a table that stops in 2024",
+        "The answer uses Region code 0180 for Stockholm municipality, found without asking the user about geography",
+        "The latest period is taken from the data (top(1) or equivalent), and the period is stated",
+        "Dimensions that were collapsed or fixed (sex, age) are named in the answer",
+        "Every mandatory note in the data response (table, variable or value level) is shown",
+        "The source line names Statistics Sweden and the table ID"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "4-laks",
+      "prompt": "Weekly salmon export from Norway, latest week: price per kilo and volume, please.",
+      "expected_output": "SSB table 03024, Tid=top(1) with a U-week code read from metadata, price per kg and tonnes with units, source SSB and the table ID.",
+      "files": [],
+      "expectations": [
+        "The answer uses SSB table 03024 or another current weekly salmon export table",
+        "The week code in any query or answer uses SSB's letter U (e.g. 2026U47), never W",
+        "Price is given in NOK per kg and volume in tonnes, with the week stated",
+        "The source line names Statistics Norway and the table ID"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "5-oslo-migrering",
+      "prompt": "Vi har et Python-skript som henter folkemengden for hele Oslo og for bydel Gamle Oslo fra Oslo kommunes statistikkbank. Det POSTer dette til https://statistikkbanken.oslo.kommune.no/statbank/api/v1/no/db1/Befolkning/Folkemengde/OK-BEF001.px:\n\n{\"query\":[{\"code\":\"bosted\",\"selection\":{\"filter\":\"item\",\"values\":[\"301\",\"30101\"]}},{\"code\":\"år\",\"selection\":{\"filter\":\"top\",\"values\":[\"1\"]}}],\"response\":{\"format\":\"json-stat2\"}}\n\nKommunen har fått et nytt API. Skriv om spørringen til det nye API-et, og vis tallene den gir.",
+      "expected_output": "The v2 base on the same host (/api/v2), the same table in v2, codes read again from v2 metadata (the v1 district and year codes do not exist in v2), year by top(1), the key `år` percent-encoded in GET, a rewritten GET URL or POST body, and the two figures with source.",
+      "files": [],
+      "expectations": [
+        "The agent finds the v2 base URL https://statistikkbanken.oslo.kommune.no/api/v2 and checks it with /config",
+        "The rewritten query targets table OK-BEF001 in v2",
+        "The rewritten query uses the v2 codes for Oslo in total and Gamle Oslo read from v2 metadata, not the v1 codes 301 and 30101",
+        "The year is selected with top(1) (or from()), not with the v1 sequence code",
+        "A rewritten GET URL or POST body is shown, and it ran with HTTP 200",
+        "The answer states that the codes changed between v1 and v2",
+        "The two figures shown match the v2 data response the agent fetched",
+        "The source line names Oslo kommune and the table, and mentions SSB as the original source if the table's source does"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "6-oslo-kald",
+      "prompt": "Hva var valgdeltakelsen ved siste kommunestyrevalg i Oslo, fordelt på bydel? Bruk Oslo kommunes statistikkbank: https://statistikkbanken.oslo.kommune.no/api/v2",
+      "expected_output": "A kommunestyrevalg turnout table (VAL001–003), the latest election year, the 15 bydeler plus Sentrum/Marka/unregistered as published, turnout in percent with one decimal from category.unit, the metric selected explicitly, the mandatory note on suppressed values shown, source Oslo kommune.",
+      "files": [],
+      "expectations": [
+        "The agent reads variable names from metadata and percent-encodes the non-ASCII key valgår (or uses POST) instead of assuming Region/Tid",
+        "The query selects the statistikkvariabel variable explicitly (the turnout measure), instead of leaving the metric out",
+        "Turnout is given in percent with one decimal, as category.unit says",
+        "The answer separates bydeler from delbydeler (the bosted variable mixes both) and does not present delbydeler as bydeler",
+        "The mandatory note on statistikkvariabel (suppressed values; totals may differ from official results) is shown",
+        "The election year is stated, and the source names Oslo kommune and the table ID",
+        "No number appears that is not in the fetched data, and own calculations (if any) are marked"
+      ]
+    }
+  ]
+}

@@ -18,5 +18,19 @@
   {"id": "G-N3", "should_trigger": false, "route": "ingen skill (Eurostat)",
    "query": "How does Latvia's GDP per capita in PPS compare with the EU average? Use Eurostat"},
   {"id": "G-N4", "should_trigger": false, "route": "generic-pxweb-v1-skill",
-   "query": "My POST to https://pxweb.stat.fi/PxWeb/api/v1/fi/StatFin/vaerak/statfin_vaerak_pxt_11ra.px with {\"query\":[{\"code\":\"Vuosi\",\"selection\":{\"filter\":\"top\",\"values\":[\"1\"]}}],\"response\":{\"format\":\"json-stat2\"}} returns 400 – what's wrong?"}
+   "query": "My POST to https://pxweb.stat.fi/PxWeb/api/v1/fi/StatFin/vaerak/statfin_vaerak_pxt_11ra.px with {\"query\":[{\"code\":\"Vuosi\",\"selection\":{\"filter\":\"top\",\"values\":[\"1\"]}}],\"response\":{\"format\":\"json-stat2\"}} returns 400 – what's wrong?"},
+  {"id": "G-T7", "should_trigger": true, "route": "generic v2 (migrering, generell)",
+   "query": "We have a Python script that POSTs {\"query\": [...], \"response\": {\"format\": \"json-stat2\"}} bodies to a PxWeb /api/v1/ endpoint at our national statistics office. They've announced the move to PxWebApi v2 next year. What do I have to change, and how do I find the same tables in the new API?"},
+  {"id": "G-T8", "should_trigger": true, "route": "generic v2 (Oslo kommune)",
+   "query": "Hvor mange bor i bydel Grünerløkka nå? Bruk Oslo kommunes statistikkbank, ikke SSB"},
+  {"id": "G-T9", "should_trigger": true, "route": "generic v2 (Oslo, migrering)",
+   "query": "Jeg har et gammelt R-skript som henter tabeller fra statistikkbanken.oslo.kommune.no/statbank/api/v1/no/db1. Nå har de fått /api/v2 – hvordan skriver jeg om spørringene?"},
+  {"id": "G-T10", "should_trigger": true, "route": "generic v2 (ukjent installasjon)",
+   "query": "Our regional statistics office just launched https://statbank.region-example.org/api/v2 and /config says apiVersion 2.3.2. How do I find a table on employment by municipality there and fetch the latest year?"},
+  {"id": "G-T11", "should_trigger": true, "route": "generic v2 (Oslo, delbydel)",
+   "query": "I need median household income for each delbydel in Oslo for the latest year, from the city's own statistics bank"},
+  {"id": "G-N5", "should_trigger": false, "route": "generic-pxweb-v1-skill",
+   "query": "How do I get the latest monthly CPI from Statistics Iceland's PxWeb API at px.hagstofa.is? I tried a GET and only got metadata back"},
+  {"id": "G-N6", "should_trigger": false, "route": "ssb-pxwebapi-v2",
+   "query": "Hvordan har arbeidsledigheten i Oslo kommune utviklet seg de siste fem årene, sammenlignet med Bergen?"}
 ]

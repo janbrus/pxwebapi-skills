@@ -1,5 +1,7 @@
 # Agent Skill: SSB PxWebApi v2 mot Statistikkbanken
 
+Har du avanserte behov men sliter med å velge rett tabell i Statistikkbanken?
+
 [Agent Skill](https://agentskills.io) (ferdighet) som lærer AI-verktøy som Claude og ChatGPT å søke, utforske og hente data fra SSBs Statistikkbank via PxWebApi v2. Agent skill er en åpen standard som støttes av [Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), [ChatGPT og Codex](https://developers.openai.com/codex/skills/), Deepseek m.fl.
 
 Skillen er uoffisiell, hverken SSB eller SCB står bak. En språkmodell tolker spørringene. Den kan derfor velge feil tabell, variabel eller periode. Brukeren må kontrollere tallene mot kilden.
@@ -21,7 +23,8 @@ ssb-pxwebapi-v2/
 ├── SKILL.md                              # Hovedinstruksjoner og arbeidsflyt
 ├── README.md                             # Denne filen
 ├── CHANGELOG.md                          # Endringslogg — gjeldende versjon står i SKILL.md
-├── ssb-pxwebapi-v2-skill.zip             # Ferdigpakket skill. Last denne opp i Claude.ai, eller pakk ut i .agents/skills/ for ChatGPT/Codex, Deepseek.
+├── ssb-pxwebapi-v2-skill.skill           # Ferdigpakket skill. Last denne opp i Claude
+├── ssb-pxwebapi-v2-skill.zip             # Samme pakke som .skill. Pakk ut i .claude/skills/, eller i .agents/skills/ for ChatGPT/Codex, Deepseek.
 ├── references/
 │   ├── json-stat2.md                     # json-stat2 format-spesifikasjon (Dataset, row-major mm. — også gyldig for Eurostat, World Bank)
 │   ├── api-details.md                    # SSB-spesifikk informasjon (publiseringstider, grenser, lisens)
@@ -55,15 +58,17 @@ ssb-pxwebapi-v2/
 
 ### Claude.ai og Claude desktop
 
-1. Last ned ZIP-filen: [ssb-pxwebapi-v2-skill.zip](ssb-pxwebapi-v2-skill.zip) (*Download raw file* på GitHub), eller bygg den fra Github-repoet med `scripts/build_zip.sh` (ikke zip mappen selv — da følger repo-interne filer med)
-2. Gå til **Settings > Skills** → **+ Add** → **Upload skill**
-3. Velg ZIP-filen
+1. Last ned [ssb-pxwebapi-v2-skill.zip](ssb-pxwebapi-v2-skill.zip) (*Download raw file* på GitHub), eller bygg den fra Github-repoet med `scripts/build_zip.sh` (ikke pakk mappen selv — da følger repo-interne filer med)
+2. Gå til **Settings → Plugins → Browse plugins → Add → Upload plugin**
+3. Velg `.zip`-fila
 
-![Installere en skill: Download raw file på GitHub, deretter Settings > Skills > Add > Upload skill i Claude](../docs/img/claude-install-skill.png)
+Menyene er fra Claude desktop (desember 2026). `.skill`-fila er den samme pakken, og begge kan brukes.
 
-For å oppdatere laster du ned den nye ZIP-filen, åpner skillen under **Settings > Skills** og velger **⋮** → **Replace**.
+![Installere en skill: Download raw file på GitHub, deretter Settings → Plugins → Browse plugins → Add → Upload plugin i Claude](../docs/img/claude-install-skill.png)
 
-![Oppdatere en skill: ⋮ > Replace på skillsiden](../docs/img/claude-replace-skill.png)
+For å oppdatere laster du ned den nye `.zip`-fila, går til **Settings → Plugins**, klikker **⋯** ved skillen → **Upload new version** og velger fila. 
+
+![Oppdatere en skill: Settings → Plugins, ⋯ ved skillen → Upload new version](../docs/img/claude-replace-skill.png)
 
 Under **Settings > Capabilities** må *Cloud code execution and file creation* være på. Skal skillen hente data selv, uten MCP-server, slår du også på *Allow network egress* og legger `*.ssb.no` inn under *Additional allowed domains*.
 
@@ -138,4 +143,4 @@ SSB-skillen *henviser* til disse for spørsmål utenfor Statistikkbanken — den
 
 ## Visualisering
 
-Se skill for visualisering av SSB-data i SSBs stil (farger, typografi, diagramtyper): [ssb-chart-skill.zip](../ssb-chart-skill/ssb-chart-skill.zip). Den er designet for å brukes sammen med denne API-skillen — installer begge i Claude.ai, Claude Code eller ChatGPT for komplett arbeidsflyt fra datahenting til ferdig graf. Dataviz-skillen styrer visualisering, ikke datahenting — den fungerer uavhengig av hvilken MCP-server som brukes.
+Se skill for visualisering av SSB-data i SSBs stil (farger, typografi, diagramtyper): [ssb-chart-skill](../ssb-chart-skill/). Den er designet for å brukes sammen med denne API-skillen — installer begge i Claude.ai, Claude Code eller ChatGPT for komplett arbeidsflyt fra datahenting til ferdig graf. Dataviz-skillen styrer visualisering, ikke datahenting — den fungerer uavhengig av hvilken MCP-server som brukes.

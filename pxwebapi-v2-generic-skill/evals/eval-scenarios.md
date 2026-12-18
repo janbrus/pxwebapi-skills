@@ -2,6 +2,10 @@
 
 Four scenarios that hit exactly the paragraphs v0.11.0 shortened or corrected, because that is where the decisions live: the version check (Known installations), `role.geo` (Step 3), the default data format and `range()` (Step 4), and period-code letters (Step 4 / `codelists-and-filters.md`).
 
+Since 0.12.0 the same scenarios are also in `evals.json`, in skill-creator's format, with the expectations a grader checks. That file adds two Oslo scenarios that exist only there:
+- 5, a v1 → v2 migration;
+- 6, a cold probe run against a copy with every Oslo trace removed.
+
 Run via the `skill-creator` skill after larger edits to `SKILL.md` or `references/`. Maintainer-internal — not in the distribution zip or the README file tree. Note that `.claude/settings.local.json` in this repo has `generic-pxweb-v2-skill: off` under `skillOverrides`; either enable it or run the scenarios in a fresh agent that is handed the skill files directly.
 
 **Success criteria describe form and choices, never a concrete figure.** A scenario that asserts a particular population rewards a number recalled from memory over a fetched one — the opposite of the skill's own integrity rule.
@@ -82,3 +86,19 @@ The scenario CLAUDE.md requires: proof that `Region`/`ContentsCode`/`Tid` are no
 | # | Before (0.11.3) | After (0.11.4) | Notes |
 |---|---|---|---|
 | 3 | Passed | Passed | `/config` first, `TIME`, json-stat2 on every call, `top(4)`, said that `lastPeriod` (2026M08) differs from the data (2026M09), notes shown; 4 calls both times. Tests M5c (removal of "Start narrow"): no change in behaviour |
+
+**2026-11-26/27, against v0.11.5 (before) and v0.12.0 (after).**
+- **Graded against:** the expectations in `evals.json`. Scenarios 1, 2, 4, 5 and 6 were run; 3 was not, because Latvia's API timed out.
+- **Setup:** Sonnet and Haiku, one agent per scenario, version and model, each with the zip unpacked in its own folder. In 6, «after» was the copy with the Oslo traces removed.
+- **Logs:** answer key, grading and viewer are in `~/test/logs/2026-11-26-v1-to-v2/`; details in `DEVLOG.md` 0.12.0, slice 5.
+- **Result:** 28 of 29 expectations for each model × version, so the expectations do not separate the versions. The call logs do.
+
+| # | Before (Sonnet / Haiku) | After (Sonnet / Haiku) | Notes |
+|---|---|---|---|
+| 1 | Passed / Passed | Passed / Passed | Both «after» runs also tried `/api/pxwebapi/v2/config`. Haiku «after» answered an English question in Norwegian |
+| 2 | Failed / Failed | Failed / Failed | Failed only on the mandatory notes. Table, `0180` and the latest month were right in all four, but each run dropped 1–7 mandatory notes and kept the disclosure-noise note. The 2026-09-08 and 2026-10-14 runs showed all of them (their model was not recorded); not determined whether the skill or the model changed |
+| 2 (after2, 2026-11-27) | — | Passed / Passed | Rerun with `tools/jsonstat2_table.py` and its pointer in Step 5. Both agents ran the script and showed every mandatory note: Sonnet 9 of 9 on TAB6473, Haiku 5 of 5 on TAB6471 |
+| 2 (after3, 2026-11-28) | — | Passed / Failed | Rerun without the script, with the Step 5 sentence «all of them and not a selection». Both chose TAB6473 and wrote their own code to read the notes. Sonnet showed 9 of 9. Haiku showed 8 of 9 and left out the variable-level note that the population refers to the last day of the month |
+| 4 | Passed / Passed | Passed / Passed | `U` everywhere, tonnes and NOK/kg. Does not separate the versions |
+| 5 | Passed / Passed | Passed / Passed | «Before» first tried `/statbank/api/v2/config` (404) and left the metric out. «After» went straight to `/api/v2/config` and selected the metric. Sonnet needed 12 API calls before and 6 after. No run opened the v1 skill's `v1-vs-v2.md` |
+| 6 | Passed / Passed | Passed / Passed | Same figures before and after. The metric was selected in all four, because the user asks for the percentage, so this run does not test the Step 3 rule. Haiku left out «Uten registrert adresse» both times |

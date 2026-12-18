@@ -1,18 +1,20 @@
 # Known PxWebApi v1 installations
 
-**50 installations.** 49 of them are merged from the two catalogues shipped with the R package
-`pxweb` (rOpenGov) and were probed live on **2026-08-31**; 43 responded, and all 43 answered
-`?config`. The 50th, Oslo kommune, does not appear in either catalogue and was added and probed
-separately on **2026-09-04**. The catalogues are not confined to national statistical offices —
-they already carry three Swedish municipalities and a number of sector agencies — but their
-coverage outside Sweden thins out quickly, so treat a missing agency as unprobed rather than as
-evidence it runs no PxWeb.
+**49 installations.** 48 of them are merged from the two catalogues shipped with the R package
+`pxweb` (rOpenGov). The catalogues hold one more, Statistics Sweden (SCB), which is left out on
+purpose: it closes v1 at the turn of 2026/2027, and its v2 is at
+`https://statistikdatabasen.scb.se/api/v2`. All 49 catalogue entries, SCB included, were probed
+live on **2026-08-31**; 43 responded, and all 43 answered `?config`. The one from outside the
+catalogues, Oslo kommune, was added and probed separately on **2026-09-04**. The catalogues are
+not confined to national statistical offices — they already carry three Swedish municipalities and
+a number of sector agencies — but their coverage outside Sweden thins out quickly, so treat a
+missing agency as unprobed rather than as evidence it runs no PxWeb.
 
 ## How this relates to the table in `SKILL.md`
 
 The two lists answer different questions and are verified to different depths.
 
-| | `SKILL.md` table (7) | This file (50) |
+| | `SKILL.md` table (6) | This file (49) |
 |---|---|---|
 | Base URL given | through DATABASEID — ready to POST against | to the LANGUAGE level only |
 | `?query=` support | probed and recorded | **not probed** |
@@ -25,9 +27,9 @@ described in Step 1.
 An entry here is **not** promotable to the `SKILL.md` table without probing `?query=` support
 and finding its DATABASEID.
 
-## Operational notes for the seven verified installations
+## Operational notes for the six verified installations
 
-Three of the seven do not follow the shape the `SKILL.md` table implies, and each breaks a
+Three of the six do not follow the shape the `SKILL.md` table implies, and each breaks a
 different assumption:
 
 - **Iceland splits its content across six databases** — `Atvinnuvegir`, `Efnahagur`, `Ibuar`,
@@ -36,7 +38,7 @@ different assumption:
   APINAME**, `pxen` in place of `pxis` (`https://px.hagstofa.is/pxen/api/v1/en`), *not* by
   swapping the language segment. This is the one installation where the language does not live
   where the URL template says it does.
-- **Statistics Finland hosts eleven databases**, of which `StatFin` is only the main one; the rest
+- **Statistics Finland hosts several databases**, of which `StatFin` is only the main one; the rest
   include `StatFin_Passiivi` (discontinued series), `Kuntien_avainluvut` (municipal key figures),
   `Hyvinvointialueet` (wellbeing services counties) and `SDG`. GET
   `https://pxdata.stat.fi/PXWeb/api/v1/en` to list them. **A table missing from `StatFin` is often
@@ -70,7 +72,7 @@ sentinel rather than a real limit · **\*** URL corrected against the catalogue 
 Status reflects the **root endpoint at probe time**. It does not mean the whole API works,
 and it says nothing about `?query=` support.
 
-## Nordic countries and autonomous areas (27 of 30 responding)
+## Nordic countries and autonomous areas (26 of 29 responding)
 
 ### Norway (2)
 
@@ -109,14 +111,18 @@ Errors come back as a bare `Bad Request` with no JSON diagnostic, as everywhere 
 data cut to city geography — administrative and school-intake districts SSB's own tables do not
 carry — so it complements `data.ssb.no` rather than duplicating it.
 
+**Oslo kommune also runs PxWebApi v2**, on the same host: `https://statistikkbanken.oslo.kommune.no/api/v2`
+(verified 2026-11-26; `generic-pxweb-v2-skill` covers it). Prefer it unless the user wants v1. The same
+table has other district and year codes there, so codes from this v1 service do not carry across —
+`v1-vs-v2.md` says how to find the table in v2 and check one cell in both.
+
 § Not from the `pxweb` R catalogues; added from a user report and probed directly 2026-09-04.
 
-### Sweden (14)
+### Sweden (13)
 
 | Status | Organisation | Lang | Calls | Values / cells | URL template |
 |---|---|---|---|---|---|
 | **OK** | Linköping municipality in Sweden | `sv` | 1000/10 s | 1 k / 100 k | `https://statistik.linkoping.se/PXWeb/api/[version]/[lang]` |
-| **OK** | Statistics Sweden | `en`, `sv` | 30/10 s | 110 k / 150 k | `https://api.scb.se/OV0104/[version]/doris/[lang]` |
 | **OK** | Sundsvall municipality in Sweden | `sv` | 10/10 s | 1 k / — | `https://m02-http-pxwebb.login.sundsvall.se/PXWeb_Ext/api/[version]/[lang]` |
 | **OK** | Swedish Agency for Growth Policy Analysis (Tillväxtanalys) | `sv` | 10/10 s | 1 k / 100 k | `https://statistik.tillvaxtanalys.se/PxWeb/api/[version]/[lang]` |
 | **OK** | Swedish Board of Student Finance | `sv` | 10/10 s | 1 k / 100 k | `https://statistik.csn.se/PXWeb/api/[version]/[lang]` |

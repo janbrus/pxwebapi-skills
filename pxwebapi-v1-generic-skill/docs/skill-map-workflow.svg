@@ -118,7 +118,7 @@ svg.dg { --bg: #F3F5F8; --surface: #FFFFFF; --panel: #E8ECF1; --ink: #17202B; --
 <!-- API column -->
 <rect x="576" y="44" width="368" height="770" rx="8" class="panel"/>
 <text x="592" y="66" class="t">PxWebApi v1 installation</text>
-<text x="592" y="84" class="lbl">7 verified end to end, 50 known · data by POST only</text>
+<text x="592" y="84" class="lbl">6 verified end to end, 49 known · data by POST only</text>
 <text x="592" y="102" class="r">installations.md</text>
 
 <!-- Row: Step 1 -->

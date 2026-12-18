@@ -2,6 +2,22 @@
 
 Vedlikeholderens logg: hva som er endret, hvorfor, hva som er verifisert og når, og om en søskenskill ble berørt. Den er repo-intern og følger ikke med i zip-en. Brukerne leser den korte [`CHANGELOG.md`](CHANGELOG.md); hver versjon står i begge filene. Fram til 2026-10-05 *var* denne fila `CHANGELOG.md`.
 
+## 1.5 — 2026-12-17
+
+Atferdsendring i widgeten, bestilt av Jan.
+
+- **Nytt: overskrift, undertittel, kilde og fotnoter inne i alle figurer, uansett rendringsmål.** Fra 1.0 skulle tittel og kilde i en widget stå i chat-teksten, fordi verten råder til å holde tekst utenfor widgeten, og M4 i 1.4 beholdt den regelen. Den er snudd: en figur med SSB-tall skal aldri skilles fra kilden sin, og et lagret bilde tar bare med det som er tegnet i canvas. `SKILL.md` sier derfor rett ut at regelen går foran vertens råd
+- I en widget har teksten vertens `--text-primary`, `--text-secondary` og `--font-sans`, ikke `#274247`. Eksemplet setter tokenet på lerretet og leser `getComputedStyle(canvas)`. Finnes tokenet ikke, arves vertens tekstfarge
+- **Rettet: widget-varianten i `color-system.md` kunne gi svart tekst i mørk modus.** Den leste tokenene rått fra `:root`, med `'currentColor'` som reserve. Målt 2026-12-17 i Chrome: canvas ignorerer `light-dark(…)` og beholder forrige farge, og `'currentColor'` blir `#000000` selv når vertens tekst er lys. Nå leses tokenene gjennom lerretet også her. Legenden i varianten står til høyre, som i eksemplet
+- **Frittstående Chart.js-snutt:** kildelinjen lå i `plugins.subtitle` (`position: 'bottom'`). Den plassen trengs til undertittelen, så fotnoter og kilde tegnes nå av `footerText`, som også bryter lange linjer. Skrift, størrelse og farge er som før. React, PowerPoint, Excel og matplotlib har fått undertittel og fotnoter; `axes.titlepad` gikk fra 28 til 52 for å gi undertittelen plass
+- Legenden i widget-eksemplet står til høyre, fordi benevningen over y-aksen tegnes i plassen under undertittelen
+- Chat-svaret rundt figuren følger svarmalen i `ssb-pxwebapi-v2` når den finnes: tegnforklaring, noter fra SSB og «Slik ble tallene hentet». Overskrift og kilde gjentas ikke
+- `color-system.md` (kildelinje, `widgetOptions`), `jsonstat-to-chart.md`, `README.md`, `CLAUDE.md` og skillkartet følger med. Skillkartet er merket v1.5
+- Verifisert 2026-12-17, hodeløs Chrome med Chart.js 4.4.1 og koden kopiert ordrett: widget-eksemplet i 680 px, lyst og mørkt, med overskrift over to linjer og to fotnoter, og på nytt etter at bredden ble satt ned til 360 px. Ingenting er kuttet eller overlapper. Bakgrunnen er prøvd lyst, mørkt, med gjennomsiktig side og med et halvgjennomsiktig kort; det lagrede bildet er leselig på hvitt i alle fire. Den frittstående snutten er rendret med og uten benevningsboksen, og kilden blir stående når boksen feiler. matplotlib-snuttene er kjørt med ingen og med to fotnoter. Excel- og PowerPoint-linjene er ikke rendret
+- **Widget-eksemplet maler bakgrunnen** (Jans avgjørelse). Lerretet er gjennomsiktig, så et bilde lagret i mørk modus fikk nesten hvit tekst uten bakgrunn, og kilden syntes knapt i et hvitt dokument. Skillen kjenner ikke noe bakgrunnstoken hos verten, så eksemplet maler bakgrunnene til lerretet og alle elementene rundt, nederst først. Da blir også halvgjennomsiktige flater riktige. Under dem ligger en reserve valgt etter tekstfargen, `#262624` eller hvit, for en iframe der alt er gjennomsiktig. Der kan figuren få en litt annen nyanse enn chatten rundt. Det frittstående eksemplet er ikke endret: mørk tekst på gjennomsiktig flate er leselig i et hvitt dokument
+- Ikke evaluert med en agent ennå. «Vis befolkningen i Oslo som graf» fra 2026-10-23 er baseline: der sto tittel og kilde i chat-teksten
+- Søskenskill: ingen — SCB og generisk har ingen chart-skill
+
 ## 1.4 — 2026-10-23
 
 Fra prompt-auditen 2026-10-21 (`/claude-api prompt-audit`), gjennomført punkt for punkt 2026-10-23.
@@ -12,6 +28,13 @@ Fra prompt-auditen 2026-10-21 (`/claude-api prompt-audit`), gjennomført punkt f
 - **M4:** «ALLTID» og «IKKE» står med vanlige bokstaver på fire steder i brødteksten: y-aksen starter alltid på 0, de to rendringsmålene deler ikke stilregler, tittel og kilde skrives ikke inn i widgeten, og tabeller rendres ikke med SSB-stilen i en widget. `description` er uendret, for ikke å røre triggerflaten. Baseline-eval 2026-10-23 («Vis befolkningen i Oslo som graf» i chat-widget): tittel og kilde sto i chat-teksten, ikke i widgeten
 - Søskenskill: ingen — SCB og generisk har ingen chart-skill
 - **Etter-evals 2026-10-23** (ssb-pxwebapi-v2 1.6.5 + ssb-chart 1.4, samme prompter): KPI-historien ga seks diagrammer fra 14700, 14701 og 14704, ingen målstrek («Norges Banks tall», henviser til `norges-bank-api`) og ingen framskriving; eneste referanselinje er basisåret 100. Oslo-widgeten hadde tittel og kilde i chat-teksten, vertens tokens og SSB Grønn. Ingen regresjon fra H1 eller M4
+
+- **Tillegg 2026-12-14, ingen versjonsendring: `.skill` ved siden av `.zip`.** Vedlikeholderen testet Claude desktop 2026-12-07. Første installasjon (Settings → Plugins → Browse plugins → Add → Upload plugin) tar imot både `.zip` og `.skill`, men oppdatering (Settings → Plugins → ⋯ ved skillen → Upload new version) tar bare imot `.skill`. claude.ai i nettleseren er ikke testet. Gjort i alle seks skillene; detaljene står i SSB-DEVLOG 1.7.1.
+  - `scripts/build_zip.sh` kopierer zip-en til `ssb-chart-skill.skill` fra samme bygg, så filene er byte-like. `check-chart-zip.yaml`: `.skill` står i `paths:`, og jobben sammenligner filene med `cmp`.
+  - `README.md`: installering og oppdatering bruker `.skill` og de nye menystiene, og filtreet har `.skill`. `CLAUDE.md`: punkt 3 i «Deployment note» sier nå at `.skill` er fila som lastes opp. `SKILL.md` er uendret. README og CHANGELOG ligger i zip-en, så den bygges på nytt uten versjonsendring.
+  - Ny test 2026-12-15 (vedlikeholderen): «Upload new version» tar nå også imot `.zip`. `README.md` sier `.zip`, og at begge kan brukes. `CHANGELOG.md`, `CLAUDE.md` og kommentaren i `build_zip.sh` er rettet 2026-12-17.
+  - Verifisert 2026-12-14: et bygg til scratch gir `.skill` byte-lik `.zip`, «Zip archive data» og bare toppmappa `ssb-chart`.
+  - Søskenskill: alle seks er endret likt.
 
 ## 1.3 — 2026-10-15
 

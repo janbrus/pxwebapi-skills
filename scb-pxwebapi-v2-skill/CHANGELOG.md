@@ -4,6 +4,13 @@ Vad som är annorlunda för den som använder skillen, nyast först. Gällande v
 
 Vad som verifierats, var och när, står i underhållarens logg, [`DEVLOG.md`](https://github.com/janbrus/pxwebapi-skills/blob/main/scb-pxwebapi-v2-skill/DEVLOG.md). Den finns i repot, inte i zip:en.
 
+## 0.13.1 — 2026-12-14 (beta)
+
+- Obligatoriska noter visas alla, inte ett urval. De översätts när svaret är på ett annat språk än noten.
+- «Till Excel» rekommenderar nu xlsx. Sedan SCB:s version 2.8 är talen numeriska celler, inte text, och utan parametrar ger xlsx texter. Lägg alltid `Tid` och variablerna med många värden i `stub`, till exempel `stub=Region,Tid`, så att tabellen får högst 16 kolumner. Står ingen vald variabel i förspalten svarar xlsx 500, som i KPI-tabellen TAB6596, och likaså över Excels gräns på 16 384 kolumner. Till en pivottabell hämtas fortfarande csv i långt format.
+- **Rättat:** decimaltecknet är alltid punkt i csv. html följer `lang`, med komma på svenska.
+- Paketet finns nu också som `scb-pxwebapi-v2-skill.skill`. Det är samma fil som `.zip`, och båda kan användas i Claude.
+
 ## 0.13.0 — 2026-11-11 (beta)
 
 - Nytt: anrop från en webbsida. JavaScript kan inte läsa `X-Rate-Limit-*`, så gränsen läses från `/config`. En CORS-preflight räknas inte som anrop.

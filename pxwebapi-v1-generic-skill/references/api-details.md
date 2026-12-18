@@ -13,7 +13,7 @@ For the request body see `query-syntax.md`; for the response see `json-stat2.md`
 
 | Segment | Meaning |
 |---|---|
-| `APINAME` | Root name of the API. Often `api`; SCB uses `OV0104`. A GET here returns HTML, never JSON — a redirect, an info page or an error. |
+| `APINAME` | Root name of the API. Often `api`, but it can be more than one segment: `PXWeb/api` at Statistics Finland, `pxis/api` at Statistics Iceland. A GET here returns HTML, never JSON — a redirect, an info page or an error. |
 | `APIVERSION` | `v1` on most installations, **`v0` at SSB**. A GET here returns HTML, never JSON — an info page or an error, not always 404 (see `troubleshooting.md`). |
 | `LANGUAGE` | Language id. A GET lists the available databases. |
 | `DATABASEID` | The PC-Axis database. A GET lists its first level. |
@@ -23,7 +23,6 @@ For the request body see `query-syntax.md`; for the response see `json-stat2.md`
 Examples verified live on 2026-08-28:
 
 ```
-https://api.scb.se/OV0104/v1/doris/sv/ssd/BE/BE0101/BE0101A/BefolkManadCKM
 https://data.ssb.no/api/v0/no/table/07459
 https://pxdata.stat.fi/PXWeb/api/v1/fi/StatFin/vaerak/11ra.px
 https://bank.stat.gl/api/v1/en/Greenland/BE/BE01/BE0120/BEXSTA.px
@@ -79,10 +78,10 @@ Two things not to trust in `text`:
 - **The stated period may be wrong.** That same table's title claims 1977-2026 while its `time`
   variable holds 1994-2026. Take the actual coverage from metadata, never from the title.
 
-A GET at the database level lists databases:
+A GET at the language level lists the databases. An excerpt from Statistics Finland (2026-12-17):
 
 ```json
-[{"dbid": "ssd", "text": "Statistics Sweden"}]
+[{"dbid": "StatFin", "text": "StatFin"}, {"dbid": "StatFin_Passiivi", "text": "StatFin_Passiivi"}]
 ```
 
 ---
@@ -231,7 +230,6 @@ Verified on every installation in the inventory, 2026-08-28:
 | Statistics Faroe Islands | 8,000,000 | 8,000,000 | 1,000,000 | 1,000,000 s |
 | Statistics Greenland | 2,000,000 | 1,000,000 | 10,000 | 10 s |
 | Statistics Norway (SSB) | 800,000 | 50,000 | 300 | 60 s |
-| Statistics Sweden (SCB) | 150,000 | 110,000 | 30 | 10 s |
 | Statistics Finland | 120,000 | 120,000 | 40 | 60 s |
 | Statistics Iceland | 100,000 | 5,000 | 200 | 10 s |
 

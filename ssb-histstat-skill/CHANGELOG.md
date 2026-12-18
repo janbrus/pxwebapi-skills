@@ -6,6 +6,7 @@ Versjoner under 1.0.0 markerer at skillen er beta: den har færre verifiserte ek
 
 ## 0.9.1 — 2026-10-23
 
+- Tillegg 2026-12-14, ingen versjonsendring: pakken finnes nå også som `ssb-histstat-skill.skill`. Det er den samme fila som `.zip`, og begge kan brukes i Claude. Vedlikeholderens test 2026-12-07: «Upload new version» tok bare imot `.skill`, mens første installasjon tok begge. Ny test 2026-12-15: oppdatering tar nå også imot `.zip`, så README sier `.zip` der. `scripts/build_zip.sh` kopierer zip-en til `.skill` fra samme bygg, `check-histstat-zip.yaml` sammenligner dem med `cmp`, og README og `CLAUDE.md` er oppdatert. Skillen har ingen DEVLOG; detaljene står i SSB-DEVLOG 1.7.1.
 - Innledningen over sier nå hva versjoner under 1.0.0 betyr, slik rot-README definerer beta. Før sto det «ingen publisert distribusjon», men zip-en har vært ute siden 2026-09-09. `SKILL.md` er uendret bortsett fra versjonen
 - `CLAUDE.md`, fra prompt-auditen 2026-10-21: versjonsregelen viser til beta-merket i rot-README, og historikksetningen om den gamle WebFetch-veiledningen for emnesidene er fjernet. Regelen om `/publikasjoner/`-stien står
 

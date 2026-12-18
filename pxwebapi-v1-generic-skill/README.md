@@ -26,10 +26,9 @@ Installations verified live on 2026-08-28:
 | Statistics Greenland | `https://bank.stat.gl/api/v1/en/Greenland` |
 | Statistics Estonia | `https://andmed.stat.ee/api/v1/et/stat` |
 | Statistics Norway (SSB) | `https://data.ssb.no/api/v0/no/table` |
-| Statistics Sweden (SCB) | `https://api.scb.se/OV0104/v1/doris/sv/ssd` |
 
 
-The list is not exhaustive. More than 50 national and regional agencies run PxWeb. SSB and SCB also runs PxWebApi version 2, which is reccomended.
+The list is not exhaustive. More than 50 national and regional agencies run PxWeb. SSB also runs PxWebApi version 2, which is recommended. Statistics Sweden (SCB) is not in the list: it runs version 2, and closes version 1 at the turn of 2026/2027.
 
 ## What this skill does
 
@@ -80,7 +79,7 @@ generic-pxweb-v1-skill/
 │   ├── px-files-and-classifications.md  # PX files, .vs/.agg, PX keywords behind the metadata
 │   ├── json-stat2.md         # json-stat2 as v1 delivers it: reading rules first, table-order indexing, mandatory notes, links
 │   ├── troubleshooting.md    # HTTP codes and the three v1 error payloads
-│   ├── installations.md      # 50 known v1 installations: status, languages, ?config limits
+│   ├── installations.md      # 49 known v1 installations: status, languages, ?config limits
 │   └── v1-vs-v2.md           # Translation guide, and using v2 to fill v1's gaps
 ├── docs/                     # Not shipped
 │   ├── llms-template.txt     # For agencies: an llms.txt any v1 installation can fill in
@@ -101,16 +100,18 @@ model: an `llms.txt` template for agencies, and a skill map of the workflow. It 
 
 ### Claude.ai and Claude desktop
 
-1. Download `generic-pxweb-v1-skill.zip` (*Download raw file* on GitHub), or build it with
-   `scripts/build_zip.sh` — do not zip the folder by hand, or repo-internal files end up in the package
-2. Go to **Settings > Skills** → **+ Add** → **Upload skill**
-3. Pick the ZIP file
+1. Download [generic-pxweb-v1-skill.skill](generic-pxweb-v1-skill.skill) (*Download raw file* on GitHub), or build it with
+   `scripts/build_zip.sh` — do not pack the folder by hand, or repo-internal files end up in the package
+2. Go to **Settings → Plugins → Browse plugins → Add → Upload plugin**
+3. Pick the `.skill` file
 
-![Download raw file på GitHub, then Settings > Skills > Add > Upload skill i Claude](../docs/img/claude-install-skill.png)
+The menus are from Claude desktop (December 2026). The `.zip` file is the same package, and both can be used.
 
-To update, download the new ZIP, open the skill under **Settings > Skills** and choose **⋮** → **Replace**.
+![Download raw file on GitHub, then Settings → Plugins → Browse plugins → Add → Upload plugin in Claude](../docs/img/claude-install-skill.png)
 
-![To update: Select Replace on the skill page](../docs/img/claude-replace-skill.png)
+To update, download the new `.zip` file, go to **Settings → Plugins**, click **⋯** next to the skill → **Upload new version** and pick the file.
+
+![To update: Settings → Plugins, ⋯ next to the skill → Upload new version](../docs/img/claude-replace-skill.png)
 
 Under **Settings > Capabilities**, *Cloud code execution and file creation* must be on. For the skill to fetch data itself, without an MCP server, also turn on *Allow network egress* and add the installation's domain (e.g. `*.stat.fi`) under *Additional allowed domains*.  
 

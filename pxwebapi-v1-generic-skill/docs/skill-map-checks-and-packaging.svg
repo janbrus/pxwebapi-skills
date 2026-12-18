@@ -87,9 +87,9 @@ svg.dg { --bg: #F3F5F8; --surface: #FFFFFF; --panel: #E8ECF1; --ink: #17202B; --
 <rect x="736" y="40" width="208" height="128" rx="6" class="panel"/>
 <text x="752" y="62" class="t">Live installations</text>
 <text x="752" y="84" class="m">data.ssb.no/api/v0</text>
-<text x="752" y="102" class="m">api.scb.se/OV0104/v1</text>
+<text x="752" y="102" class="m">bank.stat.gl/api/v1</text>
 <text x="752" y="120" class="m">pxdata.stat.fi</text>
-<text x="752" y="138" class="lbl">and four more, 7 in all</text>
+<text x="752" y="138" class="lbl">and three more, 6 in all</text>
 <text x="752" y="156" class="lbl">no CI job, no weekly run</text>
 <line x1="666" y1="96" x2="734" y2="96" class="wire" marker-end="url(#f2a)"/>
 <text x="700" y="90" text-anchor="middle" class="lbl">curl</text>

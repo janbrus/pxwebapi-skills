@@ -180,9 +180,13 @@ The same trick recovers units, decimals and `role` without spending a probe quer
 **Matching a v1 table to its v2 id: use `extension.px.tableid`.** The two APIs name tables
 differently — SCB's v1 addresses them by PX filename (`BefolkManadCKM`) and its v2 by an opaque id
 (`TAB6471`) — so guessing from the label is unreliable, and two tables with near-identical titles
-can differ in coverage by decades. Run any small v1 query and read `extension.px.tableid`: it
-carries the v2 id directly, and `extension.px.matrix` carries the PX matrix name. Confirm the match
-before importing anything from the v2 side; a codelist taken from the wrong table produces a 400
+can differ in coverage by decades. Run any small v1 query and read `extension.px.tableid` and
+`extension.px.matrix`. Which one leads to the v2 id varies (2026-11-26): at SCB `tableid` is the v2
+id; at Oslo kommune `matrix` is the v2 id, while `tableid` is often absent and the file name can
+differ (`OK_BEF038.px`, `1OK-BEF035.px`); at the Faroes `tableid` is only
+the start of the v2 id, and a v2 `/tables?query=` for it finds the table. A v2 search for the v1
+file name finds the table at SCB (`BefolkningNy` → `TAB638`), but not at the Faroes. Confirm the
+match before importing anything from the v2 side; a codelist taken from the wrong table produces a 400
 that looks exactly like a forbidden aggregation.
 
 **One thing does not carry across, so check it before assuming a v2 recipe will run on v1.** When
@@ -205,4 +209,15 @@ table" emits a complete v1 body including aggregation names) and its classificat
   existing v1 tooling. A shared v1 query body is a normal thing to be handed and worth honouring
   as-is.
 - **Migrating v1 → v2** → the response-parsing half of the code is unaffected. Rewrite endpoints,
-  the request body, and any aggregation lookups that relied on out-of-band knowledge.
+  the request body, and any aggregation lookups that relied on out-of-band knowledge. Three more
+  things to check (2026-11-26):
+  - **The v2 base may be on another host.** SSB and Oslo kommune run v2 on the v1 host
+    (`/api/pxwebapi/v2`, `/api/v2`). SCB moved from `api.scb.se` to `statistikdatabasen.scb.se`,
+    and the Faroes' beta from `statbank.hagstova.fo` to `betaapi.statbank.fo`; `/api/v2/config` on
+    the old host is 404 at both. Look on the agency's API page before concluding there is no v2.
+  - **Codes can change while the figures stay.** At Oslo kommune the same population table has
+    other district codes and other year codes in v2 than in v1, and the figures are identical. Read
+    every code again from the v2 metadata; there, the v1 district and year codes give
+    `Non-existent value`.
+  - **Compare one cell in both while v1 still answers.** Equal numbers confirm the table and the
+    codes before the old script is retired.

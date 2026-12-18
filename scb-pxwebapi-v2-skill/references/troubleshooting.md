@@ -51,6 +51,7 @@ Vänta till `X-Rate-Limit-Reset` och kör sedan anropen ett i taget — vänta p
 ### 500 med tom body
 
 - **Upprepad värdekod** kan ge 500 med tom body, inte 400: `valueCodes[Tid]=2025M01,2025M01` räcker, i både GET och POST (samma hos SSB och Lettland). Överlapp mellan ett uttryck och en enskild kod är däremot okej — `2026M08,top(1)` svarar. Deduplicera listan om du bygger selektionen programmatiskt.
+- **xlsx utan vald variabel i förspalten, eller för brett,** ger 500 med tom body: tabellens `stub` är tom (TAB6596), alla dess variabler är utelämnade, eller tabellhuvudet får fler än 16 384 kolumner (Excels gräns). Lägg `Tid` och variablerna med många värden i `stub`, till exempel `stub=Region,Tid`, se «Till Excel» i `output-formats.md`.
 - **Okänt ID i `GET /codelists/{id}`** ger 500 med tom body, inte 404. Skiftläget spelar ingen roll där, till skillnad från i datafrågan.
 
 ### 503 Service Unavailable

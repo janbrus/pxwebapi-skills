@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bygg scb-pxwebapi-v2-skill.zip — distribusjonspakken med toppmappe scb-pxwebapi-v2/.
+# Bygg scb-pxwebapi-v2-skill.zip og scb-pxwebapi-v2-skill.skill — distribusjonspakken med toppmappe scb-pxwebapi-v2/.
 #
 # Kun brukervendte filer pakkes: SKILL.md, README.md, CHANGELOG.md, references/
 # og LICENSE. LICENSE (MIT) ligger i repo-roten og gjelder hele repoet; MIT krever
@@ -45,4 +45,12 @@ find "$tmp" -type f \( -name '*.md' -o -name LICENSE \) -exec sed -i 's/\r$//' {
 
 rm -f "$out"
 (cd "$tmp" && zip -X -q -r "$out" scb-pxwebapi-v2)
-echo "Bygget $out (${#files[@]} filer)"
+# Claude desktop tar imot både .zip og .skill, også når en skill oppdateres
+# (testet 2026-12-15; 2026-12-07 tok oppdateringen bare .skill).
+# .skill er den samme zip-en med Anthropics endelse. Den kopieres fra samme
+# bygg og blir derfor byte-lik (zip lagrer filtider, så to bygg blir ikke like).
+case "$out" in
+  *.zip) cp "$out" "${out%.zip}.skill"
+         echo "Bygget $out og ${out%.zip}.skill (${#files[@]} filer)" ;;
+  *)     echo "Bygget $out (${#files[@]} filer)" ;;
+esac

@@ -2,6 +2,52 @@
 
 Underhållarens logg: vad som ändrats, vad som verifierats mot live API, var och när, och utfallet av varje syskonkontroll. Den är repo-intern och ingår inte i zip:en. Användare läser den korta [`CHANGELOG.md`](CHANGELOG.md); varje version står i båda filerna. Fram till 2026-10-05 *var* den här filen `CHANGELOG.md`, så äldre poster säger «denna logg» eller «CHANGELOG» när de menar den här filen.
 
+## 0.13.1 — 2026-12-14 (beta)
+
+Underhållaren 2026-11-28: «ta setningen over til SCB-skillen».
+
+- **Steg 5, «Visa obligatoriska noter»:** punkten börjar nu med «alla och inte ett urval. Översätt dem om svaret är på ett annat språk.» Meningen är hämtad från `generic-pxweb-v2-skill` 0.12.0 (DEVLOG där, skiva 5 och 5b). Resten av punkten, med de tre nivåerna, är oförändrad.
+- **Grund: generic-v2:s eval 2-stockholm, som går mot SCB.** En körning per modell och variant.
+  - Skiva 5 (2026-11-26/27), utan meningen: alla fyra körningarna (Sonnet och Haiku, två skillversioner) tappade 1–7 obligatoriska noter i TAB6471 eller TAB6473, oftast noten på variabelnivå.
+  - after3 (2026-11-28), med bara meningen: Sonnet visade 9 av 9, Haiku 8 av 9. Haiku läste men utelämnade variabelnoten på `Forandringar` om att folkmängden avser sista dagen i månaden.
+  - after2 (2026-11-27), med meningen och generic-v2:s skript `tools/jsonstat2_table.py`: båda visade alla.
+- **Inget skript förs över.** Skillnaden mellan meningen ensam och meningen med skript är en not i en körning, och det skiljer inte skriptet från slumpvariation. Mät här innan ett skript läggs till.
+- Ingen eval av den här ändringen mot den här skillen. Versionens xlsx-ändring evaluerades 2026-12-14, se tillägget nedan. `check_examples.py`: inga exempel ändrade.
+- **Syskonkontroll 2026-11-28:**
+  - `generic-pxweb-v2-skill`: har meningen sedan 0.12.0 (utgiven 2026-12-14).
+  - `ssb-pxwebapi-v2`: Steg 5 har inte meningen. SSB har inte setts flagga noter per variabel eller per värde, och felet i eval 2 gällde SCB. Inte ändrad; för underhållaren.
+  - `generic-pxweb-v1-skill`: gäller svarssidan, men det är inte kontrollerat om v1:s json-stat2 bär `noteMandatory` per variabel. Inte ändrad.
+
+**Tillägg 2026-12-09, kompletterat 2026-12-14: xlsx.** Underhållaren: SCB:s version 2.8 rättar talen som text, och för Excel verkar `heading`/`stub` vara ett krav.
+
+- **Mätt 2026-12-09.** `/config` hos SCB: `appVersion` `2.8.0-rc.2`, `apiVersion` 2.3.2. Kontrollkommandot i `CLAUDE.md` (TAB6471) ger 4 numeriska celler, mot 0 den 2026-10-28. Talen har talformat (`0.00` för KPI), och `..` står som text med teckenförklaringen under tabellen.
+- **500 kommer av tom förspalt, inte av saknade parametrar.** TAB6596 (KPI, `extension.px.stub` tom) ger 500 utan parametrar, med `UseTexts`, med `heading=ContentsCode,Tid` och med `stub=` tomt. Den ger 200 med `stub=Tid`, `heading=ContentsCode` (då hamnar `Tid` i förspalten), `stub=ContentsCode,Tid` och `heading=Tid&stub=ContentsCode`. csv, html och px ger 200 utan parametrar. TAB5737: 500 utan parametrar, 200 med `stub=Tid`.
+- **Eliminering räcker för att tömma förspalten.** Med minimalt urval (bara obligatoriska variabler, `Tid=top(2)`) ger TAB638, TAB4365 och TAB1267 500 trots att deras `stub` inte är tom, och 200 med `stub=Tid`. TAB638 utan parametrar: 500. Med `Region=00` eller `Kon=1,2`: 200. TAB6471, TAB6473, TAB5557 och TAB5444 behåller en vald variabel i förspalten och ger 200 i båda formerna. Det var alltså samma fel som «TAB6596 och TAB5737 ger 500» den 2026-10-27.
+- **Orsaken i koden (läst 2026-12-09).** `WriteStubHeading` i `Xlsx2Serializer.cs` (PCAxis.Serializers, commit `ec271da`, rad 841–850) anropar `WriteStubHeadingRecursive`, som läser `model.Meta.Stub[0]` utan att kontrollera `Stub.Count`. Talen som text i xlsx var [PxWebApi #735](https://github.com/PxTools/PxWebApi/issues/735), rättat i [PCAxis.Serializers #217](https://github.com/PxTools/PCAxis.Serializers/pull/217). Underhållaren har ett utkast till PxWeb-utvecklarna om förspalten, kolumngränsen, standardtexterna och pivotfrågan. Det var inte skickat 2026-12-14.
+- **Andra installationer, 2026-12-09.** SSB (`2.8.0+build.35`): 13760 med `heading` = alla variabler ger 500, och 07459 med `Region`, `Kjonn` och `Alder` utelämnade ger 500, men 200 med `stub=Tid` och i csv. Oslo (`appVersion` 1.0.0): OK-BEF038 med `heading` = alla ger 500. Lettland (`appVersion` 1.0.0): IRS010m, med tom `stub`, ger 200 både utan parametrar och med `heading` = alla, med `t="n"` i cellerna. Färöarnas beta ger 500 även med en vald variabel i förspalten och med `stub=month`, alltså ett annat fel.
+- **xlsx i långt format är inte klart för en pivottabell.** Med alla variabler i `stub` börjar arket direkt med data, utan rubrikrad, och förspaltens texter står bara på första raden i varje block (TAB6471; hos SSB 03024, som SSB:s `output-formats.md` redan beskriver). Csv i långt format har en rubrikrad. Därför går pivottabellen fortfarande till csv (underhållaren 2026-12-09).
+- **xlsx och html ger texter utan parametrar, csv ger koder.** TAB6596 2026-12-14: xlsx utan parametrar har «KPI, fastställda tal», med `UseCodes` `00000808`; html utan parametrar har också texten. `UseCodesAndTexts` ger «kod text» i xlsx och html och «kod - text» i csv. xlsx ger texter som standard även hos SSB (13760, 03024), Lettland och Oslo (2026-12-09). Den första omskrivningen sa «Utan `UseTexts` får du bara koder», och 0.12.0:s «Utan parametrar blir det alltså koder» gäller nu bara csv. Det kan ha stämt före 2.8, så det skrivs som nuläge och inte som rättelse.
+- **html följer `lang`, csv gör det inte.** TAB6596: «124,58» med `sv` och «124.58» med `en` (2026-12-14; «125,94» och «125.94» 2026-12-09). SSB ger «4,8» med `no`. csv har punkt med båda. CSV-avsnittets «Decimaltecknet är alltid punkt» stod om csv och html, och det är rättat i CHANGELOG.
+- **Kolumngränsen, och regeln ändrad 2026-12-14.** En sidoagent påpekade att `stub=Tid` gör alla andra valda värden till kolumner. TAB6471 med alla regioner, åldrar och kön och `Tid=top(1)`: `stub=Tid` (125 424 kolumner) ger 500 med tom body, `stub=Region,Tid` (402 kolumner) ger 200. Hos SSB ligger gränsen exakt vid Excels 16 384 kolumner (07459: 16 128 kolumner ger 200, 17 136 ger 500; SSB-DEVLOG 1.7.1). Underhållaren 2026-12-14: regeln är «lägg `Tid` i `stub`», till exempel `stub=Region,Tid`, med högst 16 kolumner, i alla tre v2-skillarna. 16 är en gräns för läsbarhet, långt under Excels.
+- **Ändringar:** «Till Excel» i `references/output-formats.md` rekommenderar xlsx med `Tid` och variablerna med många värden i `stub` (högst 16 kolumner), utan `UseTexts`, och nämner båda fallen som ger 500. Exempel-URL:en (TAB6596, `stub=Tid`, `top(12)`) ger 200, och 500 utan `stub` (2026-12-14); där har bara `Tid` flera värden. Pivotmeningen pekar på csv i långt format med csv-receptet från 0.12.0 (semikolon, `UseTexts`, Latin-1, punkt). CSV-avsnittet: punkten gäller csv, och html följer `lang`. `outputFormatParams`: standard per format, och «kod text» i xlsx och html. Rubrikerna står kvar. `troubleshooting.md`, «500 med tom body»: ny punkt om xlsx, med båda fallen. `README.md`: filträdet. `CLAUDE.md`: punkten om `output-formats.md`, «Facts verified on one installation» och «Differences to keep in mind». `SKILL.md` är oförändrad, eftersom Steg 4 och Steg 5 redan pekar på «Till Excel». `check_examples.py` 2026-12-14: 14 exempel och 2 tabell-ID:n, 0 fel, högst 14 anrop per 10 s.
+- **Eval 2026-12-14, 0.13.0 mot 0.13.1, Sonnet och Haiku, åtta körningar.** Underhållaren bad om eval bara i den här skillen. Två nya scenarier med tabeller som inte står i någon av zip:arna, och tabell-ID:t i frågan:
+  - TAB6729, BNP per capita, tom förspalt: xlsx utan `stub` ger 500.
+  - TAB6725, 290 kommuner × 102 ettårsklasser × 2 kön: `stub=Tid` ger 500, och `stub=Region,Tid` ger 204 kolumner.
+  - **Resultat:** alla fyra körningar med 0.13.1 gav xlsx med `Tid` i `stub` och 1–3 datakolumner. I TAB6725 lade båda `Region` och `Alder` i förspalten, och ingen kopierade `stub=Tid` från KPI-exemplet. 0.13.0 valde xlsx för den lilla tabellen och csv för den stora.
+  - Ingen körning fick 500. Alla URL:er och POST-kroppar i svaren ger 200 vid ny mätning, och alla tal stämmer mot json-stat2. Ingen ändring i skillen.
+  - Loggar, fasit och sammanfattning: `~/test/logs/2026-12-14-xlsx-stub/`.
+- **Syskonkontroll 2026-12-09, uppdaterad 2026-12-14:**
+  - `generic-pxweb-v2-skill`: raden «xlsx data cells (2026-10-28)» i `references/api-details.md` säger att SCB:s celler är text, och SCB-profilen i `references/installations.md` säger «xlsx cells are text». `stub`-regeln saknas, och «Without any, you get codes only» gäller inte xlsx. Rättad i 0.12.0 (utgiven 2026-12-14).
+  - `ssb-pxwebapi-v2`: «xlsx: anbefalt til Excel» saknar `stub`-regeln, och SSB ger 500 (07459 med Norge totalt). «ellers får du bare koder» gäller inte xlsx, och `api-details.md` säger punkt i alla textformat, html också. Rättad i 1.7.1 (utgiven 2026-12-14).
+  - `generic-pxweb-v1-skill`: inte kontrollerat. v1-frågan har ingen `stub`-parameter.
+
+**Tillägg 2026-12-14: `.skill` bredvid `.zip`.** Underhållaren testade Claude desktop 2026-12-07. Den första installationen (Settings → Plugins → Browse plugins → Add → Upload plugin) tar emot både `.zip` och `.skill`, men uppdateringen (Settings → Plugins → ⋯ vid skillen → Upload new version) tar bara emot `.skill`. claude.ai i webbläsaren är inte testat. Gjort i alla sex skillarna; detaljerna står i SSB-DEVLOG 1.7.1.
+
+- `scripts/build_zip.sh` kopierar zip:en till `scb-pxwebapi-v2-skill.skill` från samma bygge, så filerna är byte-lika. `check-scb-examples.yaml`: `.skill` står i `paths:`, och zip-sync jämför filerna med `cmp`.
+- `README.md`: installation och uppdatering använder `.skill` och de nya menyvägarna, och filträdet har `.skill`. `.zip` är för uppackning. Alt-texterna är nu på svenska. `CLAUDE.md`: byggkommandot och zip-sync.
+- Nytt test 2026-12-15 (underhållaren): «Upload new version» tar nu emot `.zip` också. README säger `.zip` vid uppdatering, och att båda kan användas. `CHANGELOG.md` och kommentaren i `build_zip.sh` är rättade 2026-12-17.
+- Verifierat 2026-12-14: ett bygge till scratch ger `.skill` byte-lik `.zip`, «Zip archive data» och bara toppmappen `scb-pxwebapi-v2`.
+
 ## 0.13.0 — 2026-11-11 (beta)
 
 Från arbetet med Statistikkportalen 1.5.0, genomfört 2026-11-10 tillsammans med `ssb-pxwebapi-v2` 1.7.0: anrop från en webbläsare, halva gränsen i kontrollskriptet och villkoret för `top()`/`from()`. Alla anrop var läsande.

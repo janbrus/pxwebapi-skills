@@ -30,11 +30,17 @@ Sjekk `dataFormats` i `GET /config` for gjeldende formatliste.
 
 ## xlsx: anbefalt til Excel
 
-Skal dataene åpnes i Excel, bruk `xlsx`, ikke csv. Tallene er numeriske celler med tallformat (`0.0` for én desimal), så Excel viser desimaltegnet etter sin egen språkinnstilling. Tallene og tallformatet er like for `lang=no` og `lang=en`; bare tekstene skifter språk. Det er ingen tegnsettproblemer. `..` og andre tegn står som tekst i cellen, og tegnforklaringen, tabellnotene, måleenheten, kilden og «Sist endret» følger med under tabellen. Bruk `UseTexts` eller `UseCodesAndTexts`, ellers får du bare koder:
+Skal dataene åpnes i Excel, bruk `xlsx`, ikke csv. Tallene er numeriske celler med tallformat (`0.0` for én desimal), så Excel viser desimaltegnet etter sin egen språkinnstilling. Tallene og tallformatet er like for `lang=no` og `lang=en`; bare tekstene skifter språk. Det er ingen tegnsettproblemer. `..` og andre tegn står som tekst i cellen, og tegnforklaringen, tabellnotene, måleenheten, kilden og «Sist endret» følger med under tabellen. Uten parametre gir xlsx tekster; `UseCodes` gir koder.
+
+**Legg alltid `Tid` i `stub`, sammen med variablene med mange valgte verdier**, f.eks. `stub=Region,Tid`, så tabellhodet får høyst 16 kolonner. Antall kolonner er produktet av antall valgte verdier i variablene som ikke står i `stub`. Her har bare `Tid` flere verdier:
 
 ```
-https://data.ssb.no/api/pxwebapi/v2/tables/13760/data?valueCodes[Justering]=3MGG&valueCodes[ContentsCode]=ArbledProsArbstyrk&valueCodes[Tid]=top(12)&outputFormat=xlsx&outputFormatParams=UseTexts
+https://data.ssb.no/api/pxwebapi/v2/tables/13760/data?valueCodes[Justering]=3MGG&valueCodes[ContentsCode]=ArbledProsArbstyrk&valueCodes[Tid]=top(12)&stub=Tid&outputFormat=xlsx
 ```
+
+xlsx svarer 500 med tom body i to tilfeller:
+- **Ingen valgt variabel i forspalten.** Det skjer når tabellens `extension.px.stub` er tom, og når alle forspaltevariablene er utelatt, som for landstall fra 07459 med bare `ContentsCode` og `Tid`.
+- **Over 16 384 kolonner**, som er Excels grense. Det skjer f.eks. med alle regioner, kjønn og aldre fra 07459 og bare `stub=Tid`.
 
 ## CSV: tegnsett og desimaler
 
@@ -44,13 +50,13 @@ CSV leveres som `text/csv; charset=iso-8859-1` (Latin-1), ikke UTF-8 — også f
 
 Gjelder kun `csv`, `html` og `xlsx`. Mot `json-stat2` gir enhver `outputFormatParams` HTTP 400 (verifisert 2026-09-09), og mot `parquet` gir `UseCodesAndTexts` 400 (se «Parquet»).
 
-- `UseCodes` — koder (standard)
-- `UseTexts` — tekster
-- `UseCodesAndTexts` — begge, som «kode - tekst» i samme celle
+- `UseCodes` — koder (standard i csv)
+- `UseTexts` — tekster (standard i xlsx og html)
+- `UseCodesAndTexts` — begge i samme celle, som «kode - tekst» i csv og «kode tekst» i xlsx og html
 - `IncludeTitle` — tabelltittel som første rad
 - `SeparatorTab` / `SeparatorSpace` / `SeparatorSemicolon` — skilletegn for CSV (standard: komma)
 
-Uten parametre får du altså kun koder, ingen tittel og komma som skilletegn. Flere parametre kan gis som gjentatt parameter eller kommaseparert i én — begge former virker mot `/tables/{id}/data`, men mot `/savedqueries/{id}/data` virker bare den gjentatte (se `saved-queries.md`). Verdiene er ikke case-sensitive (`separatorsemicolon,usecodesandtexts` i SSBs egne eksempler):
+Uten parametre gir csv altså kun koder, ingen tittel og komma som skilletegn; xlsx og html gir tekster. Flere parametre kan gis som gjentatt parameter eller kommaseparert i én — begge former virker mot `/tables/{id}/data`, men mot `/savedqueries/{id}/data` virker bare den gjentatte (se `saved-queries.md`). Verdiene er ikke case-sensitive (`separatorsemicolon,usecodesandtexts` i SSBs egne eksempler):
 
 ```
 POST /tables/07221/data?outputFormat=xlsx&outputFormatParams=UseCodesAndTexts&outputFormatParams=IncludeTitle

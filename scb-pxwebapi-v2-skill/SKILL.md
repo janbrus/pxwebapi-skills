@@ -15,7 +15,7 @@ description: >
   sparade frågor och outputformat (json-stat2, csv, xlsx).
 license: MIT. LICENSE has complete terms
 metadata:
-  version: "0.13.0"
+  version: "0.13.1"
 ---
 
 # SCB PxWebApi v2 — Komplett guide
@@ -233,7 +233,7 @@ Viktigaste mönster: `top(N)` = senaste N värdena, `bottom(N)` = äldsta N, `fr
 - Inkludera **alltid** källhänvisning med **samtliga tabell-ID:n** som använts (lista alla om flera tabeller kombinerats — utelämna ingen). Format för tal och källhänvisning: se «Språk»
 - Förklara vad siffrorna betyder i kontext — på användarens språk. Kommentera **endast** det hämtade uttaget — se Dataintegritet. Har tabellen felmarginal, medelfel eller osäkerhetsmarginal som statistikvariabel, hämta den med och titta på den innan du kallar en skillnad verklig
 - Presentera enheter tydligt (antal/count, procent/percent, index, SEK). För index: ange basperioden (t.ex. 2020=100)
-- **Visa obligatoriska noter.** De finns på tre nivåer: tabellen (`extension.noteMandatory`, nycklat på index i `note`), variabeln (`dimension.{var}.extension.noteMandatory`) och värdet (`categoryNoteMandatory`, värdekod → index i `category.note`). Alla följer med data-svaret — det kostar inget extra anrop. TAB6471 har fyra tabellnoter och en på `Alder`. Se `references/json-stat2.md`
+- **Visa obligatoriska noter, alla och inte ett urval.** Översätt dem om svaret är på ett annat språk. De finns på tre nivåer: tabellen (`extension.noteMandatory`, nycklat på index i `note`), variabeln (`dimension.{var}.extension.noteMandatory`) och värdet (`categoryNoteMandatory`, värdekod → index i `category.note`). Alla följer med data-svaret — det kostar inget extra anrop. TAB6471 har fyra tabellnoter och en på `Alder`. Se `references/json-stat2.md`
 - **Noten kan begränsa din egen aritmetik.** Från referensår 2025 lägger SCB in en kontrollerad slumpmässig osäkerhet i befolkningsstatistiken (Cell Key Method) — **redovisade totaler är därför inte alltid lika med summan av delarna, och osäkerheten adderas när du summerar själv.** Det står i en obligatorisk not. Summerar du hämtade värden till en ny total: säg att den är din egen och att den bär mer osäkerhet än ett enskilt publicerat tal
 - **Gör uttaget reproducerbart.** Ange vilka dimensioner du utelämnade och vilken kodlista du använde — svaret registrerar ingetdera. Visa GET-URL:en eller POST-bodyn, eller erbjud en sparad fråga (Steg 6)
 - Erbjud att visualisera data

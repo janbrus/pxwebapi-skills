@@ -1,4 +1,4 @@
-# Holder ssb-chart-skill.zip synkron med arbeidstreet.
+# Holder ssb-chart-skill.zip synkron med arbeidstreet, og ssb-chart-skill.skill byte-lik zip-en.
 #
 # Chart-skillen kaller ingen API og har derfor ingen eksempelsjekker; workflowen
 # dekker bare zip-synk. Zip-en ble bygd for hånd fram til 2026-09-09, og det er
@@ -14,6 +14,7 @@ on:
       - 'ssb-chart-skill/references/**'
       - 'ssb-chart-skill/scripts/**'
       - 'ssb-chart-skill/ssb-chart-skill.zip'
+      - 'ssb-chart-skill/ssb-chart-skill.skill'
       - '.github/workflows/check-chart-zip.yaml'
       - 'LICENSE'
   pull_request:
@@ -24,6 +25,7 @@ on:
       - 'ssb-chart-skill/references/**'
       - 'ssb-chart-skill/scripts/**'
       - 'ssb-chart-skill/ssb-chart-skill.zip'
+      - 'ssb-chart-skill/ssb-chart-skill.skill'
       - '.github/workflows/check-chart-zip.yaml'
       - 'LICENSE'
   workflow_dispatch:
@@ -37,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Verify ssb-chart-skill.zip matches working tree
+      - name: Verify ssb-chart-skill.zip matches working tree and ssb-chart-skill.skill matches the zip
         run: |
           bash scripts/build_zip.sh /tmp/fresh.zip
           mkdir /tmp/committed /tmp/fresh
@@ -45,3 +47,5 @@ jobs:
           unzip -q /tmp/fresh.zip -d /tmp/fresh
           diff -r /tmp/committed /tmp/fresh \
             || { echo '::error::ssb-chart-skill/ssb-chart-skill.zip er utdatert — kjør scripts/build_zip.sh i skillmappa og sjekk inn ny zip'; exit 1; }
+          cmp ssb-chart-skill.zip ssb-chart-skill.skill \
+            || { echo '::error::ssb-chart-skill/ssb-chart-skill.skill er ikke lik zip-en. Kjør scripts/build_zip.sh i skillmappa og sjekk inn begge'; exit 1; }

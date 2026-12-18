@@ -1,18 +1,18 @@
 # Agent Skill: SSB Chart
 
-En [Agent Skill](https://agentskills.io) — en `SKILL.md` med arbeidsflyt og regler pluss referansefiler — som lærer AI-verktøy som Claude og ChatGPT å presentere norsk offentlig statistikk fra SSB i SSBs visuelle stil — som diagram, tabell eller dashboard.
+En [Agent Skill](https://agentskills.io) — en `SKILL.md` med arbeidsflyt og regler pluss referansefiler — som lærer AI-verktøy som Claude og ChatGPT å presentere norsk offentlig statistikk fra SSB nært SSBs visuelle stil — som diagram, tabell eller dashboard.
 
 Skillen styrer **hvordan** data vises, ikke hvordan de hentes. Bruk den sammen med [`ssb-pxwebapi-v2`](../ssb-pxwebapi-v2-skill/) som henter dataene; denne skillen tar JSON-stat2-responsen og gjør den om til en korrekt, SSB-stilet visualisering.
 
 ## Hva skillen gjør
 
-- Skiller mellom to **rendringsmål** som ikke deler stilregler: *inline chat-widget* (kun data-blekket styres av skillen — chrome, mørk modus og typografi følger vertens designsystem) og *frittstående leveranse* (nedlastbar HTML, PDF, Excel — full SSB-stil). Punktene under gjelder frittstående leveranse med mindre annet er nevnt
+- Skiller mellom to **rendringsmål** som ikke deler stilregler: *inline chat-widget* (kun data-blekket styres av skillen — akser, bakgrunn, mørk modus og typografi følger vertens designsystem) og *frittstående leveranse* (nedlastbar HTML, PDF, Excel — full SSB-stil). Punktene under gjelder frittstående leveranse med mindre annet er nevnt
 - Bruker SSBs **fargesystem** som standard (kategorisk, sekvensiell og divergerende palett) med verdier i hex/RGB/CSS/JS/Python/openpyxl. Paletten er kontrollert for kontrast og fargeblindhet. Du kan velge egne farger; kontrastkravene gjelder uansett
 - Setter riktig **typografi** (Open Sans for titler og tekst, Roboto Condensed for tabell-header, med Arial-fallback)
 - Gir en **diagramvalg-matrise** — når man skal bruke linje, horisontal søyle, kake/ring, kart, scorecard, scatter, histogram eller small multiples, og hva man skal unngå (3D, doble y-akser, avkortet y-akse på søyler og areal)
 - Beskriver **JSON-stat2 → chart-config**-oppskriften: riktig tids-sortering via `category.index`, desimaler per metric fra `category.unit`, manglende verdier som visuelle hull (aldri interpolert) og status på et tall (f.eks. foreløpig) som et merket punkt
 - Dekker **stilregler per output-format**: React/HTML (Recharts, Chart.js), vanilla JS + Chart.js v4, PowerPoint, Excel, matplotlib og markdown-tabeller
-- Bygger **deklarative titler** fra `extension.px.contents` og en flerspråklig **kildelinje** (`Kilde: SSB, tabell {id}. Sist oppdatert: {dato}.`)
+- Setter **overskrift, undertittel, kilde og fotnoter inne i figuren**, også i en chat-widget, så de følger med når figuren lagres som bilde. Overskriften er deklarativ, og kildelinjen følger språket (`Kilde: SSB, tabell {id}. Sist oppdatert: {dato}.`)
 - Håndhever **statistisk integritet**: y-akse fra 0 på søyler og areal, jevne tidsintervaller, synlig enhet og periode, manglende data vist som hull — ikke skjult
 - Følger **WCAG AA** (≥3:1 ikke-tekst, ≥4.5:1 tekst) og krever at diagrammet fungerer uten farge alene
 
@@ -23,7 +23,8 @@ ssb-chart-skill/
 ├── SKILL.md                       # Hovedinstruksjoner: prinsipper, rendringsmål, palett, typografi, diagramvalg, sjekkliste
 ├── README.md                      # Denne filen
 ├── CHANGELOG.md                   # Endringslogg — versjon står i SKILL.md-frontmatter
-├── ssb-chart-skill.zip            # Ferdigpakket skill — last opp i Claude.ai, eller pakk ut i .agents/skills/ for ChatGPT/Codex
+├── ssb-chart-skill.skill          # Ferdigpakket skill — last opp i Claude
+├── ssb-chart-skill.zip            # Samme pakke som .skill — pakk ut i .claude/skills/, eller i .agents/skills/ for ChatGPT/Codex
 ├── references/
 │   ├── chart-selection.md         # Beslutningsmatrise per diagramtype (linje, søyle, ring, kart, scorecard …)
 │   ├── color-system.md            # Komplett fargespesifikasjon i alle formater (CSS/JS/Python/Recharts/Chart.js/matplotlib)
@@ -41,11 +42,13 @@ ssb-chart-skill/
 
 ### Claude.ai og Claude desktop
 
-1. Last ned [ssb-chart-skill.zip](ssb-chart-skill.zip) (*Download raw file* på GitHub), eller bygg den fra repoet med `scripts/build_zip.sh` (ikke zip mappen selv — da følger `CLAUDE.md` og `scripts/` med). Pakken har toppmappe `ssb-chart/` og inneholder kun `SKILL.md`, `README.md`, `CHANGELOG.md`, `references/` og `LICENSE`
-2. Gå til **Settings > Skills** → **+ Add** → **Upload skill**
-3. Velg ZIP-filen
+1. Last ned [ssb-chart-skill.zip](ssb-chart-skill.zip) (*Download raw file* på GitHub), eller bygg den fra repoet med `scripts/build_zip.sh` (ikke pakk mappen selv — da følger `CLAUDE.md` og `scripts/` med). Pakken har toppmappe `ssb-chart/` og inneholder kun `SKILL.md`, `README.md`, `CHANGELOG.md`, `references/` og `LICENSE`
+2. Gå til **Settings → Plugins → Browse plugins → Add → Upload plugin**
+3. Velg `.zip`-fila
 
-Under **Settings > Capabilities** må *Cloud code execution and file creation* være på. For å oppdatere laster du ned den nye ZIP-filen, åpner skillen under **Settings > Skills** og velger **⋮** → **Replace**. [Skjermbilder](https://github.com/janbrus/pxwebapi-skills#claudeai-og-claude-desktop).
+Menyene er fra Claude desktop (desember 2026). `.skill`-fila er den samme pakken, og begge kan brukes.
+
+Under **Settings > Capabilities** må *Cloud code execution and file creation* være på. For å oppdatere laster du ned den nye `.zip`-fila, går til **Settings → Plugins**, klikker **⋯** ved skillen → **Upload new version** og velger fila. [Skjermbilder](https://github.com/janbrus/pxwebapi-skills#claudeai-og-claude-desktop).
 
 ### Claude Code
 

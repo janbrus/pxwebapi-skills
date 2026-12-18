@@ -50,7 +50,7 @@ før du antar at skillen er problemet.
 ## 7. «Eksporter boligprisindeksen til Excel»
 
 - **Forventet tabell:** 07221
-- **Nøkkelvalg:** `outputFormat=xlsx` med `outputFormatParams` fra `output-formats.md` (`UseTexts` eller `UseCodesAndTexts`); `ContentsCode=Boligindeks` (IKKE `KvPris` — finnes ikke i 07221)
+- **Nøkkelvalg:** `outputFormat=xlsx` med `Tid` i `stub` og høyst 16 kolonner i tabellhodet (f.eks. `stub=Region,Tid`); `outputFormatParams` er valgfritt, siden xlsx gir tekster uten; `ContentsCode=Boligindeks` (IKKE `KvPris` — finnes ikke i 07221)
 - **Suksess:** Gyldig xlsx-fil levert
 
 ## 8. «What is the population of Norway?» (engelsk)

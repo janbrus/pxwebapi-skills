@@ -2,6 +2,45 @@
 
 Vedlikeholderens logg: hva som er endret, hva som er verifisert mot live API, hvor og når, og utfallet av hver søskensjekk. Den er repo-intern og følger ikke med i zip-en. Brukerne leser den korte [`CHANGELOG.md`](CHANGELOG.md); hver versjon står i begge filene. Fram til 2026-10-05 *var* denne fila `CHANGELOG.md`, så eldre oppføringer sier «denne loggen» eller «changelog» der de mener denne fila.
 
+## 1.7.1 — 2026-12-14
+
+Excel-oppskriften rettet, besluttet av vedlikeholderen 2026-12-09 («i planen skal SSB-skillen også rettes»), sammen med `scb-pxwebapi-v2` 0.13.1 og `generic-pxweb-v2-skill` 0.12.0. Funnet kom da SCB-skillen fikk xlsx etter SCBs PxWeb 2.8 (SCB-DEVLOG 0.13.1, «Tillägg 2026-12-09»).
+
+* **Feilen i 1.7.0:** «xlsx: anbefalt til Excel» og utvidelsen i kortinstruksen («bytt `outputFormat` i URL-en til `xlsx`») ga 500 med tom body for landstall. xlsx svarer 500 når ingen valgt variabel står i forspalten: tabellens `extension.px.stub` er tom, eller alle forspaltevariablene er utelatt. Samme hos SCB og Oslo kommune; Latvia gir 200 (2026-12-09).
+* **Målt 2026-12-14** (SSB `appVersion` `2.8.0+build.35`, 2026-12-09):
+  * 07459 med `ContentsCode=*` og `Tid=top(2)`: 500 uten `stub`, 200 med `stub=Tid`. 13760 med alle variabler i `heading` ga 500 (2026-12-09).
+  * 13760-eksempelet med `stub=Tid` og uten parametre: 200, 11 numeriske celler og tekster («Arbeidsledige i prosent av arbeidsstyrken»).
+  * Tekster som standard: xlsx og html uten parametre gir tekster, csv gir koder. `UseCodesAndTexts` gir «kode tekst» i xlsx og html og «kode - tekst» i csv. «Bruk `UseTexts` …, ellers får du bare koder» fra 1.6.3 gjaldt derfor ikke lenger for xlsx.
+  * Desimaltegn: html følger `lang` («4,4» med `no`, «4.4» med `en`), mens csv og px har punktum. `api-details.md` sa punktum «i alle tekstformater».
+  * POST-eksempelet for 07221 i xlsx (`UseCodesAndTexts`, `IncludeTitle`) gir 200 med `{"selection": []}`. `{}` gir 400 «The Selection field is required.» Ikke endret.
+* **Kolonnegrensen, og regelen endret 2026-12-14.** En sideagent påpekte at `stub=Tid` gjør alle andre valgte verdier til kolonner. Målt samme dag, 07459 med `Tid=top(1)`:
+  * Alle regioner (1 008), kjønn og aldre med `stub=Tid` gir 213 696 kolonner og 500 med tom body. Med `stub=Region,Tid` (212 kolonner) og `stub=Region,Alder,Tid` (2 kolonner, 106 885 rader) gir det 200.
+  * Grensen er Excels 16 384 kolonner: `Kjonn=1` og `Alder=top(16)` gir 16 128 kolonner og 200 (arket går til kolonne WVI), mens `Alder=top(17)` gir 17 136 kolonner og 500.
+  * SCB gjør det samme: TAB6471 med alle regioner, aldre og kjønn og `stub=Tid` (125 424 kolonner) gir 500, og `stub=Region,Tid` (402 kolonner) gir 200.
+  * Vedlikeholderen 2026-12-14: regelen er «legg `Tid` til i `stub`», f.eks. `stub=Region,Tid`, med høyst 16 kolonner, i alle tre v2-skillene. 16 er en grense for lesbarhet, langt under Excels.
+* **Endringer:**
+  * `references/output-formats.md`, «xlsx: anbefalt til Excel»: «Uten parametre gir xlsx tekster; `UseCodes` gir koder», regelen om `Tid` og høyst 16 kolonner i `stub`, `stub=Tid` i 13760-URL-en med `UseTexts` tatt ut (bare `Tid` har flere verdier der), og de to tilfellene som gir 500. `outputFormatParams`: standard per format, og «kode tekst» i xlsx og html. Pivotsetningen i «`heading` og `stub`» står uendret.
+  * `references/troubleshooting.md`, «500 Internal Server Error»: nytt avsnitt «xlsx uten valgt variabel i forspalten, eller for bred».
+  * `references/api-details.md`: desimaltegnet per format.
+  * `SKILL.md` Steg 5 og `docs/instruks-kort.md` (utvidelsen) sier det samme: `Tid` og variablene med mange verdier i `stub`, f.eks. `stub=Region,Tid`, høyst 16 kolonner. Kjernen er uendret, 1 396 tegn.
+  * `evals/eval-scenarios.md`, eval 7: nøkkelvalget er `Tid` i `stub` og høyst 16 kolonner, og `outputFormatParams` er valgfritt.
+  * `CLAUDE.md`: Layout-punktet om `output-formats.md`.
+  * Versjon 1.7.1 i frontmatter, i prosa i `SKILL.md`, i `docs/instruks-kort.md`, `docs/brukerveiledning.md` og rot-`README.md`. `docs/skillkart-arbeidsflyt.svg` nevner ikke xlsx og er ikke tegnet på nytt.
+* **Vedlikeholderens «finn tall om»:** description sier nå «finn tall om», ikke «finn tall på». Endret av vedlikeholderen før 1.7.1. Ingen trigger-eval.
+* **Kontroll 2026-12-14**, 0 feil: `check_common_tables.py` 92 tabeller og 92 kall, høyst 20 per 60 s; etter 61 s `check_examples.py` 59 eksempler, 11 tabell-ID-er og kodemalen, 69 kall, høyst 20 per 60 s. Kjørt før kolonneregelen kom inn, men den endret ingen eksempel-URL.
+* **Ikke gjort:** eval av Excel-svaret i denne skillen. Vedlikeholderen 2026-12-14: «Det er tilstrekkelig å kjøre den i scb-skillen». SCB-evalen samme dag fant ingen feil i regelen (se SCB-DEVLOG 0.13.1).
+* **Søskensjekk 2026-12-14:**
+  * `scb-pxwebapi-v2`: rettet i 0.13.1 (utgitt 2026-12-14): xlsx med `Tid` i `stub` og høyst 16 kolonner, tekster som standard og html-desimaler. Det var SCB-arbeidet som fant `stub`-regelen.
+  * `generic-pxweb-v2-skill`: rettet i 0.12.0 (utgitt 2026-12-14): sammenligningstabellen, `stub`-regelen med kolonnegrensen og `outputFormatParams`.
+  * `generic-pxweb-v1-skill`: ikke kontrollert. v1-spørringen har ingen `stub`-parameter.
+* **`.skill` ved siden av `.zip` (2026-12-14).** Vedlikeholderen testet Claude desktop 2026-12-07. Første installasjon (Settings → Plugins → Browse plugins → Add → Upload plugin) tar imot både `.zip` og `.skill`, men oppdatering (Settings → Plugins → ⋯ ved skillen → Upload new version) tar bare imot `.skill`. claude.ai i nettleseren er ikke testet. Dermed var vilkåret oppfylt for å ta opp igjen planen som ble lagt bort 2026-11-25. Gjort i alle seks skillene.
+  * `scripts/build_zip.sh` kopierer zip-en til `ssb-pxwebapi-v2-skill.skill` fra samme bygg, så filene er byte-like. To bygg blir ikke like, fordi zip lagrer filtider. skill-creators `package_skill.py` er ikke brukt: den tar mappenavnet som installert navn og pakker med repo-interne filer.
+  * `.gitattributes` i roten: `*.skill binary`. `check-tables.yaml`: `.skill` står i `paths:`, og zip-sync sjekker med `cmp` at `.skill` er lik zip-en.
+  * `README.md`: installering og oppdatering bruker `.skill` og de nye menystiene, og filtreet har `.skill`. `.zip` er til utpakking i Claude Code, ChatGPT/Codex og med `Expand-Archive`. Lenken til chart-skillen går til mappa. `docs/brukerveiledning.md`: menystien. `CLAUDE.md`: byggekommandoen og zip-sync.
+  * Verifisert 2026-12-14: et bygg til scratch gir `.skill` byte-lik `.zip`, «Zip archive data» og bare toppmappa `ssb-pxwebapi-v2`. Workflowen er gyldig YAML. Ingen gamle menystier (`Upload skill`, `Settings > Skills`, `Replace**`, `⋮`) står igjen utenom DEVLOG og CHANGELOG.
+  * **Ny test 2026-12-15 (vedlikeholderen):** «Upload new version» tar nå også imot `.zip`. README-ene i alle seks skillene og i roten sier derfor `.zip` ved oppdatering, fordi brukerne er vant til zip (vedlikeholderens valg). «Tar bare imot `.skill`» er ute av README, CHANGELOG, chart-`CLAUDE.md` og kommentaren i `build_zip.sh`, rettet 2026-12-17. `.skill`-fila og `cmp` i CI beholdes
+  * Bygget 2026-12-14, alle seks med `scripts/build_zip.sh`: hver `.skill` er `cmp`-lik zip-en, «Zip archive data», med riktig toppmappe, og et ferskt bygg pakket ut er likt det innsjekkede (samme sjekk som zip-sync). De seks `.skill`-lenkene i README-ene peker på filer som finnes. SCB 0.13.1, generic v2 0.12.0 og v1 0.12.5 fikk utgivelsesdatoen 2026-12-14, og rot-README viser de nye versjonene.
+
 ## 1.7.0 — 2026-11-11
 
 Fem arbeider i én utgave. Det første (punkt 1–4, gjort 2026-11-10) kom fra arbeidet med Statistikkportalen 1.5.0: kall fra nettleseren, halve grensen i sjekkerne og vilkåret for `top()`/`from()`. Det andre (2026-11-11) er `docs/instruks-kort.md` skrevet om for brukere uten betalt abonnement. Det tredje (2026-11-14) er en gjennomlesing av hele skillen, ti punkter. Det fjerde (2026-11-18) er en Python-kodemal i den nye mappa `assets/code/`. Det femte (2026-11-19) er svarmaler og standardtegn i `assets/`. Alle kall var lesende.

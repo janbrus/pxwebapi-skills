@@ -3,6 +3,7 @@
 
 # Binærfiler skal aldri konverteres
 *.zip  binary
+*.skill binary
 *.png  binary
 *.jpg  binary
 *.pdf  binary

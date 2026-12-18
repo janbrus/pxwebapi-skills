@@ -5,7 +5,7 @@ description: >
   norske tall, statistikk, befolkning, KPI, inflasjon, arbeidsledighet, lønn, priser,
   BNP, økonomi, handel, eksport, import, utdanning, helse, bolig, kostra, kommune- eller
   fylkesdata, eller nevner SSB, Statistisk sentralbyrå eller Statistikkbanken.
-  Trigger på "finn tall på", "hvor mange bor i", "KPI siste år", "befolkningsvekst",
+  Trigger på "finn tall om", "hvor mange bor i", "KPI siste år", "befolkningsvekst",
   "prisindeks", "boligpriser" og lignende. Also trigger on "Norwegian statistics",
   "population of Norway", "Statistics Norway", "SSB data", "Norway GDP",
   "inflation in Norway", "housing prices Norway" or similar. Bruk denne fremfor
@@ -15,7 +15,7 @@ description: >
   lagrede spørringer og outputformater (json-stat2, csv, xlsx).
 license: MIT. LICENSE has complete terms
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
   source: https://github.com/janbrus/pxwebapi-skills/tree/main/ssb-pxwebapi-v2-skill
 ---
 
@@ -29,7 +29,7 @@ https://data.ssb.no/api/pxwebapi/v2
 
 **Skillen vedlikeholdes her:** https://github.com/janbrus/pxwebapi-skills/tree/main/ssb-pxwebapi-v2-skill
 
-Sjekk repoet for nyere versjon, referansefiler og endringslogg. Denne kopien er v1.7.0.
+Sjekk repoet for nyere versjon, referansefiler og endringslogg. Denne kopien er v1.7.1.
 
 ## Dataintegritet — grunnregelen
 
@@ -46,7 +46,7 @@ SSB er Norges offisielle statistikkprodusent. Tilliten til tallene er selve prod
 - **Verifiser variabelkoder mot metadata.** Variabelkoder (`ContentsCode`, verdikoder) skal bekreftes med metadata før bruk — ikke gjettes fra hukommelsen.
 - **Sjekk `discontinued` og `lastPeriod`** på søketreffet eller `GET /tables/{id}`. `discontinued` står bare der, og bare når tabellen er avsluttet (`true`) — mangler feltet, er tabellen aktiv. Avsluttede og fjernede tabeller (404): se `references/troubleshooting.md`.
 - **Vis `status`.** Manglende, foreløpige og konfidensielle verdier skal fram i tabellen, ikke skjules. Se `references/troubleshooting.md`.
-- **Vis obligatoriske noter.** Er `extension.noteMandatory` satt, har SSB bestemt at noten skal følge tallet.
+- **Vis obligatoriske noter.** Er `extension.noteMandatory` satt, skal noten vises ordrett og følge tallet
 - **Flagg foreløpige tall.** Nasjonalregnskap, KOSTRA (ureviderte tall fra 15. mars, reviderte fra 15. juni, uten `status`-flagg — se `references/kostra.md`) og flere andre serier revideres. Si fra når tallene kan endre seg.
 
 Finner du ikke tallet i Statistikkbanken, er riktig svar at det ikke ble funnet — med forslag til søkeord eller alternativ kilde. Et ærlig «vet ikke» er langt bedre enn et plausibelt tall som ikke stemmer. Feil tall med SSB-kildehenvisning skader tilliten til SSB, ikke bare til svaret.
@@ -255,8 +255,18 @@ Les `assets/svarmal.no.md` (engelsk: `assets/svarmal.en.md`) før du skriver et 
 - **Gjør uttrekket etterprøvbart.** Vis GET-URL-en, også når verktøyet ikke gir deg en. Bruk POST-body bare når URL-en blir for lang. **Oppgi eksplisitt hvilke koder et vagt begrep ble til (f.eks. «mat»), hvilke dimensjoner du utelot og hvilken kodeliste du brukte** — responsen registrerer ingen av delene, og `agg_KommFylker` og `agg_KommSummer` gir tall som ser like ut og ikke er det
 - **Vis `status`-merkede verdier som de er.** Bruk SSBs standardtegn i tabellen og forklar dem i en fotnote, med tekstene i `assets/standardtegn.json` — ikke erstatt dem med tall, nuller eller tomme celler. Har cellen et tall (f.eks. `*` = foreløpig tall), vis tallet *med* tegnet
 - **Vurder serier med mange 0.** Tall som skal revideres, står som 0 uten `status` fra kl. 05.00. Si fra, med tips om å hente på nytt etter kl. 08.00
-- Tilby diagram med `ssb-chart` hvis den er tilgjengelig i miljøet, og nedlasting i annet format: `xlsx` når dataene skal i Excel, `csv` til skript (se `references/output-formats.md`)
+- Tilby diagram med `ssb-chart` hvis den er tilgjengelig i miljøet, og nedlasting i annet format: `xlsx` når dataene skal i Excel, med `Tid` og variablene med mange verdier i `stub` (f.eks. `stub=Region,Tid`, høyst 16 kolonner), `csv` til skript (se `references/output-formats.md`)
 - Ber brukeren om Python-kode, start fra `assets/code/hent_uttrekk.py` (requests og pandas). Fyll inn tabell-ID, verdikoder og kodelister fra metadata, og behold det malen tar med: `status`, notene, kildehenvisningen og kallvinduet
+
+#### Standardtegn
+
+Tegnet står i status for cellen. Bruk fotnoteteksten på svarspråket.
+
+| Tegn | Fotnote (no) | Fotnote (en) | Vis i cellen |
+| ---- | ------------ | ------------ | ------------ |
+| `.` | Ikke mulig å oppgi tall | Category not applicable | Tegnet |
+| `..` | Tallgrunnlag mangler | Data not available | Tegnet |
+| `:` | Vises ikke av hensyn til konfidensialitet | Confidential | Tegnet |
 
 ### Steg 6: Lagrede spørringer (valgfritt)
 

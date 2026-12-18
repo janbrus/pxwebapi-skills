@@ -2,6 +2,238 @@
 
 The maintainer's record: what changed, what was verified live, on which installations and when, and the outcome of every sibling check. It is repo-internal and not in the ZIP. Users read the short [`CHANGELOG.md`](CHANGELOG.md); every version appears in both files. Until 2026-10-05 this file *was* `CHANGELOG.md`, so older entries say "this log" or "the CHANGELOG" where they mean this file.
 
+## 0.12.0 — 2026-12-14
+
+Oslo kommune's statistikkbank added on the maintainer's request (2026-11-26), with `https://statistikkbanken.oslo.kommune.no/api/v2/config` and an example link. The link has an empty table ID (`/tables//data?…valuecodes[bosted]=*&valuecodes[%C3%A5r]=2026&valuecodes[statistikkvariabel]=*&heading=…&stub=bosted`), which answers 404. Its selection works on nine tables with 2026 data, e.g. OK-BEF001. Every call was read-only: GET, plus POST to `/data`, never `POST /savedqueries`. Measured 2026-11-26.
+
+**Agency publications:** no API guide from Oslo kommune was found (web search). `/llms.txt` answers 200 with the PxWeb 2 front page (`text/html`, the SPA fallback), not an llms file. The front end at the root is PxWeb 2 (`theme/variables.css?v=2.13.0+96.oslo1`).
+
+**`/config`:** apiVersion 2.3.2, appVersion 1.0.0, language `no` only, `maxDataCells` 1 000 000, 30 calls per 10 s, licence NLOD 2.0, `sourceReferences` «Kilde: Oslo kommune», default json-stat2, formats json-stat2, csv, px, xlsx, html, json-px, CORS on. Headers `X-Rate-Limit-Limit: 10s`, `-Remaining`, `-Reset` (SCB's spelling). A 429 is `text/plain`, «API calls quota exceeded! maximum admitted 30 per 10s.» (hit once while the metadata sweep ran alongside other probes).
+
+**Catalogue and metadata sweep (186 tables, 185 metadata answers on the first pass, the 186th after a 429):**
+
+- IDs `OK-BEF001` …; eight contain `Ø` (`OK-STØ009`), and raw, encoded and lower case (`ok-st%C3%B8009`) all give 200. `timeUnit`: Annual 165, Other 20, Monthly 1, no Quarterly or Weekly. Other covers irregular years (OK-BEF008 `1801`, `1815`, …), rolling intervals (`2008-2012`), and school years in two spellings (`2025/26`, `2011/2012`). `source` is SSB alone in 71 tables (spelled six ways) and SSB with others in more, otherwise municipal agencies, NAV, Ruter and others; four are empty
+- `discontinued`: absent on all 186 default hits; with `includeDiscontinued=true`, 195 hits, nine with `discontinued: true`. Among them are five population projections whose `lastPeriod` is 2049–2050, which the «compare `lastPeriod` with today» rule would not catch, but the flag does
+- `role.metric`: `statistikkvariabel` 158, `Statistikkvariabel` 23, `CONTENTS` 4. `role.time` in all 185: `år` 141, `År` 30, `valgår` 6, `skatteår` 2, `intervall (år)` 2, `år, måned`, `år/kvartal` (annual codes), `Skoleår`, `årgang`. `role.geo` in 2 (OK-BOF001, OK-BOF002, `region`). Geography is `bosted`, `geografi`, `region`, `lokalitet`, `område`, …
+- Variable codes: 251 of 701 dimensions have non-ASCII letters, some have spaces, commas and parentheses (`næring (SN2007)`, `år, måned`), 129 have capitals. Raw `valueCodes[år]` gives 400 `Non-existent variable`; `%C3%A5r`, `%C3%85R`, `BOSTED` and `år,+måned` / `%C3%A5r%2C%20m%C3%A5ned` all work
+- `eliminationValueCode` is **in metadata** on 250 of 701 dimensions (as in the Faroe beta, unlike SSB, SCB and Latvia). The metric is eliminable in 66 of 185 tables, eight with several measures (OK-UTD015, OK-UTD029, OK-VAL001–006)
+- **The metric trap (OK-VAL001):** with `statistikkvariabel` omitted the answer is `id ["valgår"]`, `value [64]`, `role` with `time` only. With `=*` it is `[64.1, 366081, 570411]` and carries the variable's mandatory note (privacy suppression, totals may differ from the official result). Leaving the metric out loses the unit, the decimal and the mandatory note
+- Mandatory notes: root `noteMandatory` in 10 tables, variable-level in 12 dimensions (including the metric in VAL001–006 and SOS004), `categoryNoteMandatory` none. `link` none at root or variable level
+- `category.unit.decimals` is `-1` on 99 measures; `extension.px.decimals` is 0 for 98 of them and 1 for one. OK-BEF001 (`-1`) has integer values
+- `extension.px`: 13 keys in all 185 tables, `updateFrequency` in 70, `nextUpdate` in 56, `tableid` in 19, `infofile` never. `aggregallowed` is `false` in 6. Codelists: 136, all `agg_`, with a `.agg` suffix (`agg_alder_ettaarig__aldersgrupper.agg`); links point to `/codeLists/` and `/codelists/` works too; wrong case gives 400 `Non-existent codelist`; an unknown ID gives HTTP 404 with `"status":400`, as in the Faroe beta
+- The largest table is OK-BEF038 with 787 050 cells, below `maxDataCells`, so `Too many cells selected` cannot be triggered
+- `lastPeriod` in the catalogue = the last metadata code = `top(1)` in the data, in 20 of 20 random tables
+
+**Requests:**
+
+- Same as the others: `top`, `bottom`, `from`, `to`, `[range()]` (bare gives 400 `Illegal selection expression`), `[top(3,2)]`, `[bottom(3,2)]`, `199*`, `202?`, `TOP(2)`, `2015,top(2)` (GET and POST), `from(2024),to(1991)` is the union, POST bare `range()` 200 and bracketed 400 `Non-existent value`, a codelist with `*`. Error titles: `Missing selection for mandantory variable`, `Non-existent value`, `Non-existent variable`, `Unsupported output format` (with `detail`, for `outputFormatParams` with json-stat2 and for `parquet`), `Non-existent table` (400 from `/data`, 404 from `/metadata`, `"status":404` in both), `Saved query not found` (404, with `detail`), the validation shape for `outputFormat=nonsense`. `/navigation` 404 with an empty body
+- `lang=en` gives 400 `Unsupported language` on `/config` and `/tables`. SSB and SCB answer `lang=da` with the same title (2026-11-26); the Latvia call timed out
+- Different: CSV is `text/csv; charset=windows-1252`, no BOM, CRLF. A repeated code gives 200 and is deduplicated in `år`, `bosted` and `statistikkvariabel`, in GET and POST. xlsx cells are numeric (`t="n"`). No `parquet`
+- GET URL limit: 1 979 characters 200, 2 139 characters 404 with the HTML «404 - File or directory not found», POST with 400 codes 200
+- Default selection (OK-BEF001): `bosted` all 19, `år` latest, `statistikkvariabel`, and `kjønn` and `alder` with empty lists, so a bare `GET /data` answers `size [19, 1, 1]`
+- Search: AND (`folkemengde bydel` 7, OR 81); `folkem*` and `folkemengd*` 12, `folkemengde*` 2; `innvandr*` 8, `innvandrere*` 0; raw `kjønn` 200 with 0 hits, encoded 33; a leading wildcard 500; `population` 0 (the index is Norwegian)
+
+**Oslo's v1 is still running:** `statistikkbanken.oslo.kommune.no/statbank/api/v1/no/db1` answers 200, and `?config` gives `maxValues` 1 000, `maxCells` 550 000, 50 calls per 10 s. The same table has different codes: v1 `OK-BEF001.px` has `bosted` `301` (Oslo i alt) and `30101` (Gamle Oslo) and `år` `0`, `1`, … (labels 1990, 1991). v2 `OK-BEF001` has `100000` and `1`, and `år` `1990`, `1991`. `SKILL.md`'s Oslo note says the codes differ but names none, so a future held-out Oslo eval is not leaked.
+
+**Changes:**
+
+- `SKILL.md`: description (Oslo kommune's statistikkbank, bydel/delbydel/grunnkrets; on the maintainer's word, 2026-11-26, after a side note that Oslo questions otherwise land in `ssb-pxwebapi-v2`), 735 → 892 characters; intro; a row in Known installations; three of the four differences (format, 100× cell limit, variable names with percent-encoding); an Oslo note; Oslo in the v1-alongside-v2 sentence; search operator, raw UTF-8, `timeUnit: Other`, `discontinued`; `role.metric`/`role.time`/`role.geo`; `eliminationValueCode` in metadata; **a new key rule: always select the metric**; "all four" → "all five" (the mandatory-variable 400, filter expressions, saved queries); format default, the POST example's names, limits, rate limit, variable-level mandatory notes
+- `api-details.md`: an Oslo kommune column in every row, the search-operator figures, the rate-limit row with the 429 body, the 100× bullet, formats, CSV charset (`cp1252`), "Three things" scoped (four of five titles seen)
+- `troubleshooting.md`: `Non-existent variable` from a raw non-ASCII key, a new `Unsupported language` row, raw search at Oslo, duplicates dropped at Oslo, `role.metric` names, `discontinued`, raw letters, a stem cut too long giving *fewer* hits, a leading wildcard 500 at Oslo
+- `json-stat2.md`: `role.geo`, `decimals: -1`, note-flag counts, `eliminationValueCode` in Oslo metadata, a paragraph on the eliminable metric (OK-VAL001), variable-level notes seen at Oslo, `timeUnit: Other`
+- `codelists-and-filters.md`: an Oslo column in the time-code table
+- `README.md`: installations list, the differences sentence, NLOD 2.0. `CLAUDE.md`: inventory, notes per variable, the troubleshooting line
+- `docs/skill-map-workflow.svg`: the installations line, `maxDataCells` 10 000 to 1 000 000, names `år`/`bosted` in Step 4, "all five" under saved queries, version label. Rendered headless and checked. The new metric rule is **not** drawn: the Step 3 box has no room without a redraw
+- Left as they are: `codelists-and-filters.md` (:97, :107) and the 2026-09-09 lines in `troubleshooting.md` name SSB, SCB and Latvia with their dates; :97 and :107 also hold at Oslo. `skill-map-checks-and-packaging.svg` says «curl against SSB, SCB and Latvia»; it did not get the Faroe beta either
+
+**Skill-creator review, slice 1 (same day).** The maintainer asked for a review in the light of skill-creator, with more v1 → v2 migrations expected. Plan: `~/.claude/plans/les-denne-skillen-i-synthetic-fairy-of-cf8f2194-9859-4261-84a2-5cf231ec215e.md`, run in slices. The maintainer chose (2026-11-26) a **pointer** to the v1 skill's `v1-vs-v2.md` rather than a migration file here, and **per-installation profiles** in a new `references/installations.md` (slice 2).
+
+- `SKILL.md`, Known installations: a «Coming from v1» paragraph: prefer v2; the v2 base can be on another host; find the table from `extension.px.tableid`/`matrix` and `/tables?query=`; read every code again; the pointer to `generic-pxweb-v1-skill` → `references/v1-vs-v2.md`. Evidence is in that skill's DEVLOG 0.12.5 (SCB, Oslo, Faroes, SSB; host 404s; Oslo codes differ, figures equal). No code pair is named
+- `SKILL.md`, Step 1: a five-point first-contact check for an installation not under Known installations: `/config` as JSON; names in `role`/`id`; non-ASCII names → percent-encode; is the metric eliminable; period codes and `timeUnit`. Then `outputFormat` on every call. Each point is one that differed at Latvia, the Faroe beta or Oslo
+- Sibling check: `generic-pxweb-v1-skill` 0.12.5 got the evidence (`v1-vs-v2.md`). SSB and SCB skills: not checked
+
+**Skill-creator review, slice 2 (same day): per-installation profiles.**
+
+- New `references/installations.md`: one profile each for SSB, SCB, Latvia, Oslo kommune and the Faroe beta (68 lines, 1 064 words), built from the comparison table and this version's Oslo sweep. No dates or evidence; it points to `api-details.md` for those. The Faroe beta's xlsx 500 and MT 404 stay out, as decided on 2026-11-02
+- Verified for the Oslo profile: v1 file names in three subjects (Befolkning, Inntekt, Valgstatistikk), 34 of 49 equal to a v2 id without `.px`; `OK_BEF038.px` and `1OK-BEF035.px` differ, and their `extension.px.matrix` is the v2 id. So the profile names `matrix`, not the file name. Details in `generic-pxweb-v1-skill` DEVLOG 0.12.5
+- `SKILL.md`, 21 cuts, one Edit each: the intro and the Known-installations lead-in (dates out, a pointer to the profiles); the four differences with one example pair each; the Faroe note shortened to the routing rule; the Oslo note removed (its citation point is now general in Step 5: cite the table's `source` too when it names another producer); the v1 URLs moved to the profiles; search operator, truncation, raw UTF-8, `timeUnit: Other`, `discontinued`; `role` names and `role.geo`; `eliminationValueCode`; the Step 4 format default and POST-example names; rate limit; mandatory-note levels
+- Size: 3 764 words before this slice, 3 555 after (−6 %). HEAD (0.11.5) had 3 282; the difference is slice 1's first-contact check and «Coming from v1», the metric rule and the Oslo row. The plan's estimate of 20–25 % assumed the installation lists were a bigger share than they were
+- `CLAUDE.md`: `installations.md` in Layout; the inventory rule is now four places (table row, README line, profile, column), and agency names are no longer added to `SKILL.md` sentences. `README.md`: file tree. `api-details.md`: a pointer to the profiles
+- Sibling check: the v1 skill has its own `installations.md` (a broad inventory with limits, a different purpose). No change there in this slice
+
+**Skill-creator review, slice 2b (same day): more cuts in `SKILL.md`, on the maintainer's request.** 20 cuts, one Edit each, 3 555 → 3 144 words (−12 %; −16 % against 3 764 before slice 2, and below HEAD's 3 282). Nothing removed is lost: each item is in a reference file, as noted.
+
+- Intro: the maintainer sentence on «varies by installation» and «developed by SCB» (README says SCB and SSB)
+- Known installations: the evidence pointer (the profiles point there); the bullets on default format and cell limit, which are where the model acts in Step 4; the v1-alongside paragraph merged into «Coming from v1»; the Greenland body string and date (`troubleshooting.md`, «The response is not JSON»); «prefer the SSB/SCB skills» (description and profiles)
+- Endpoints: four saved-query rows → one; the Eurostat clause
+- Step 2: the leading-wildcard 500 (`troubleshooting.md`); the SCB and Latvia table IDs in the `discontinued` paragraph
+- Step 3: the total-code-vs-sum sentence and `eliminationValueCode` (`json-stat2.md`, «`elimination`»); the SCB `Alder` example (now «the same variable can be optional in one table and mandatory in the next»); the Oslo count in the metric rule; «identical on all five installations» → «(sic)»; the default-selection examples (`troubleshooting.md`)
+- Step 4: the GET/POST bracket paragraph shortened (single-argument forms, 319 periods: `codelists-and-filters.md`); the Latvia `json_stat2` aside (profile); the per-installation rate-limit spelling
+- Step 5: the SCB noise example made general (profile, `json-stat2.md`)
+- Step 6: the body example and its rules moved to a new «Saved queries» section in `api-details.md`; Step 6 now says a `top(N)`/`from()` GET URL is usually enough, as in `ssb-pxwebapi-v2` (saved queries marginal, maintainer)
+- **Held-out eval leaks found:** `SKILL.md` named the expected tables of eval scenario 2 (TAB638/TAB6471, and `Alder` mandatory in TAB6471) and scenario 3 (IRS010m and its `lastPeriod` lag), and so did the new SCB and Latvia profiles. All removed from `SKILL.md` and the profiles. They remain in `json-stat2.md` (TAB6471 ×4, TAB638 ×5, IRS010m ×1) and `troubleshooting.md` (TAB6471 ×2, TAB638, IRS010m). To decide before slice 5: replace them there, or give scenarios 2 and 3 other tables
+
+**Slice 2c (same day): eval-answer IDs replaced in the reference files** (maintainer: «bytt ut ID-ene i referansefilene»). Replacements are non-population SCB tables, so none is a candidate answer for scenario 2 (Stockholm's population). Found by a metadata sweep of 87 SCB tables (`query=region AND ålder AND kön` and `query=kön`, subject ≠ BE, `lastPeriod` ≥ 2023), each property re-checked live 2026-11-26:
+
+| Where | Was | Now | Checked |
+|---|---|---|---|
+| `troubleshooting.md`, 500 repeated code | TAB6471 | TAB744 | `Tid` and `ContentsCode` duplicated: 500, empty body; `Region`, `Alder`, `Kon`: 200, deduplicated |
+| `troubleshooting.md`, frozen table not flagged | TAB638 | example removed | TAB2948/TAB6260 looked like a pair but are final vs preliminary statistics, not a frozen series |
+| `troubleshooting.md`, default selection; `json-stat2.md`, `id` order | TAB6471, IRS010m | TAB6396 | default `size [5,1,1,1,3]`, `Region` and `UtbildningsNiva` absent (empty lists in `/defaultselection`), `id` order differs from metadata. Latvia named without an ID |
+| `json-stat2.md`, `eliminationValueCode` in data | TAB6471 `Region` `00` | TAB744 `Region` `00`, `Kon` `1+2` | data with the totals selected |
+| `json-stat2.md`, variable `noteMandatory` | TAB6471 `Alder` | TAB1539 `Boendeform` `{"0","1","2","3": true}` | metadata |
+| `json-stat2.md`, `categoryNoteMandatory` | TAB638 `Region` `0140` | TAB5707 `Region` `{"0140": {"0": true}, …}` | metadata |
+| `json-stat2.md`, `ELIMINATION=YES` | TAB638 `Kon` | TAB4346 `Kon` (`1`, `2` only) | omitted: one value 35 463 = 31 885 + 3 578 |
+| `json-stat2.md`, no `eliminationValueCode` in metadata | «all six of TAB638» | 0 of 485 dimensions in 87 tables | sweep |
+| `json-stat2.md`, eliminability per table | TAB638/TAB6471 | `Alder`: TAB5707 eliminable, TAB1539 mandatory; `Kon`: total `1+2` in TAB744, none in TAB4346 | metadata |
+| `json-stat2.md`, `aggregallowed: false` | TAB6471, 14 of 28 | TAB745, 50 of 87 (the sweep leans on income tables) | metadata |
+| `json-stat2.md`, codelist leaves no trace | TAB6471 + `vs_CKM02Län` | TAB6396 + `vs_CKM02Län` | data: `{"elimination": false, "show": "code_value"}` |
+
+Also: `api-details.md` comparison row «`lastPeriod` vs data» lost Latvia's month pair (the answer to scenario 3), now «lags the data by months»; `CHANGELOG.md` 0.11.2 said «`Alder` in TAB6471», now «in a population table», because the changelog ships in the zip. After the change, `grep -E 'TAB638|TAB6471|TAB6473|IRS010m|03024|2026M07'` over `SKILL.md`, `README.md`, `CHANGELOG.md` and `references/` gives 0 hits. Scenario 4 (03024, SSB) was never named. `CLAUDE.md` and `evals/` still name them; neither ships.
+
+**Slice 3 (same day): description and trigger test. Outcome: the description is unchanged.**
+
+- `evals/trigger-eval.json` 10 → 17 queries: G-T7 (generic v1 → v2 migration), G-T8 (Grünerløkka, «Oslo kommunes statistikkbank, ikke SSB»), G-T9 (Oslo v1 R script → v2), G-T10 (an unknown installation at `…/api/v2` with apiVersion 2.3.2), G-T11 (median household income per delbydel, «the city's own statistics bank»), G-N5 (Statistics Iceland v1 → `generic-pxweb-v1-skill`), G-N6 (unemployment in Oslo kommune vs Bergen → `ssb-pxwebapi-v2`)
+- Runner rebuilt (the 2026-10-18 patched copy was gone): `~/test/logs/2026-11-26-v1-to-v2/trigger/run_trigger.py`. It counts the **installed** skill (Skill or Read of `generic-pxweb-v2-skill`), runs `claude -p` in `$HOME`, skips `ToolSearch`, stops at the first other tool call and logs it. `pxweb-lv` (`@jarib/pxweb-mcp --url https://api.stat.gov.lv/api/v2`) via `--mcp-config` for these sessions only, `--disallowedTools mcp__pxweb-ssb`. Sonnet 5.5 (`claude-sonnet-5-5`), 3 runs per query, Claude Code 2.1.332
+- **Before** (the 0.12.0 description with the Oslo sentence): 11/11 should-trigger, 6/6 near-misses; 33/33 trigger runs, 0/18 false triggers. Every miss of 2026-10-19 is gone, including the Latvian-language G-T4 (3/3). The new migration and unknown-installation queries trigger already
+- **Variant A** (no agency names; patterns `/api/v2/`, `/api/pxwebapi/v2/`, «moved from PxWeb v1 to v2», «national or municipal», «a statistics bank that has no skill of its own»; 872 characters): 6/11, 6/6; **18/33**, 0/18. Latvia queries went to `generic-pxweb-v1-skill` (G-T1 0/3, G-T4 0/3, G-T5 1/3, G-T2 2/3), Oslo queries straight to `curl` without a skill (G-T8 0/3, G-T11 0/3). The pattern queries held (G-T3, G-T6, G-T7, G-T9, G-T10 3/3)
+- So names carry the named-agency queries and patterns do not replace them; the patterns add nothing the old description lacked on this set. The description was reverted to the before text, byte for byte. A variant B (patterns plus names) was not run: the before text already scores 17/17, so it could only tie. The 1 024-character limit (892 used) will bind when more agencies are named; test each new name with this set before adding it
+- Logs: `~/test/logs/2026-11-26-v1-to-v2/trigger/` (`before.*`, `afterA.*`). 105 session logs from the runs are in `~/.claude/projects/-home-jan/` (empty before the test)
+
+**Slice 4 (same day): sibling `generic-pxweb-v1-skill` 0.12.5.** Its description, `installations.md`, `SKILL.md` and eval scenario 6 now say Oslo runs v2; see its DEVLOG. This skill's 17-query trigger set rerun with both new descriptions live: 17/17, 33/33, 0/18 (`afterV1.*`).
+
+**Slice 5 (2026-11-26/27): behavioural evals, 0.11.5 against 0.12.0. Outcome: equal on the expectations; the differences show in the call logs.**
+
+- New `evals/evals.json` in skill-creator's format, with 29 expectations that test form, never a figure:
+  - scenarios 1, 2 and 4 from `eval-scenarios.md`;
+  - `5-oslo-migrering`: a v1 POST body from Oslo kommune, to be rewritten for v2;
+  - `6-oslo-kald`: Oslo turnout by bydel, run on a copy with every Oslo trace removed.
+  The copy for scenario 6 is made by `make_cold.py`, and a grep over it gives 0 hits. Scenario 3 (Latvia) was not run: `api.stat.gov.lv` timed out on 2026-11-26 (maintainer: wait).
+- **Setup.** Two versions, each an unpacked zip in its own folder per agent: «old» is HEAD (0.11.5), «new» is the working tree. Sonnet and Haiku each ran every scenario once per version, 20 runs in all. Rules for the agents: only the skill folder and the work folder, curl and python3, at most 5 calls per minute per host.
+- **Two waves.** The first wave of 20 ran on 2026-11-26 and was stopped by the maintainer. On 2026-11-27, ten runs were started again with the same prompts: the nine that had no answer, plus Sonnet old 1-greenland, which was invalid because curl was blocked.
+- **Where things are.** Grading was done inline against the call logs and the raw responses, with grades in each run's `grading.json`. Logs, answer key, `SUMMARY.md` and the viewer (`review/review.html`, from `generate_review.py --static`) are in `~/test/logs/2026-11-26-v1-to-v2/`.
+- **Result.** Each model × version scored 28 of 29, and every figure in all 20 answers matches the key. The expectations do not separate the versions.
+- **The one failure, in all four:** in 2-stockholm, every run shows SCB's disclosure-noise note but drops 1–7 of the other mandatory notes. TAB6471 flags 5 and TAB6473 flags 9. Neither version fixes this.
+- **Differences that no expectation measures:**
+  - In 5, both new runs select `statistikkvariabel` explicitly (the Step 3 rule); neither old run does.
+  - In 5, both old runs first try `/statbank/api/v2/config` (404); neither new run does.
+  - In 5, Sonnet used 12 API calls, 23 tool calls and 452 s with old, against 6, 15 and 258 s with new. Both runs were in the same wave, so the times compare.
+  - In 1, both new runs also try `/api/pxwebapi/v2/config`.
+- **Scenario 6 does not test the Step 3 rule:** both versions get the same figures. The metric expectation passes everywhere because the user asks for the percentage. Haiku leaves out «Uten registrert adresse» with both versions.
+- **What the runs read:** no run opened the v1 skill's `v1-vs-v2.md`, not even in scenario 5. New runs read `installations.md` in 6 of 10.
+- **Plan point 8 (script):**
+  - 16 of 20 runs wrote their own python to flatten json-stat2 (37 calls).
+  - 10 of 20 wrote their own code for `noteMandatory`/`categoryNoteMandatory`.
+  - Only 2 probed the installation (`apiVersion`/`maxDataCells`).
+  A bundled json-stat2 → table script that also prints every mandatory note (table, variable, value) is therefore a stronger candidate than a probe script, and it would address the 2-stockholm failure. Not made; for the maintainer to decide.
+- **Proposed for `evals.json`, not done:** in scenario 5, «selects the metric explicitly» and «the first v2 call is `/api/v2/config` on the same host».
+- **Side finding, not written into the skill:** the OK-VAL001 percentages match truncation of votes/electorate in 19 of 19 rows, and rounding in 8 of 19.
+- **Timing caveats:**
+  - Four timings are derived from the subagent transcripts, because the notifications were lost: Sonnet 2 in both versions, Haiku new 2, Haiku old 6. Their token count is the final context size.
+  - Wall time does not compare between waves: the first ran 20 agents at once, the second 10.
+
+**Slice 5b (2026-11-27): plan point 8, `tools/jsonstat2_table.py`** (maintainer: «lag skriptet for json-stat2 og obligatoriske noter»).
+
+- **What it is.** The skill's first script run by the model. It is shipped in the zip under a new `tools/` folder, because `scripts/` holds the build tooling and stays out of the zip. Standard library only.
+- **What it prints.** Input is a saved data response, plus optionally the table's metadata. Output, as Markdown:
+  - label, `matrix` (and `tableid` where it differs, as at Oslo: `VAL001` vs `OK-VAL001`), `source`, `updated` and cell count;
+  - the dimensions fixed at one value;
+  - with `--metadata`, the variables left out of the selection, with `eliminationValueCode` when metadata has it;
+  - units, and one row per cell with the API's decimals: `69` prints as `69.0` when `decimals` is 1, and `-1` falls back to `extension.px.decimals`;
+  - every mandatory note at table, variable and value level, followed by the other notes;
+  - warnings for `aggregallowed: false` and for an eliminated measure (`EliminatedValue`, or `role.metric` absent from the response).
+  `--csv` writes every cell; `--max-rows` (default 200) keeps large extracts out of the context. A body that is not JSON exits 1 and says whether it looks like PX or an error page.
+- **Tested** against the 21 datasets saved in the slice 5 runs (SSB 03024; SCB TAB6471, TAB6473; Oslo OK-BEF001, OK-VAL001, including the eliminated-measure and `decimals: -1` responses), all without error. Also tested on:
+  - a live SCB extract, TAB5707 with `Region` 0140/0180 (2026-11-27). Value-level mandatory notes travel in the data response only for the codes selected: `Region` 0140 and both `ContentsCode` values here;
+  - a PX body from SSB, Greenland's `CONFIG404` page, a sparse `value` object, and `status` as object, string and list.
+  A scratch zip build includes `tools/`, and the script runs from the unpacked copy.
+- **Wiring.**
+  - `SKILL.md` Step 5: one bullet that points to the script and says to show every mandatory note it lists, not a selection, translated if needed.
+  - `scripts/build_zip.sh`: globs `tools/*.py` and normalises line endings for `*.py`.
+  - The `check-v2-generic-zip.yaml` path filters now include `tools/**`.
+  - `README.md`: the file tree and the package list. `CLAUDE.md`: Layout and the rule on zip contents.
+- **Eval rerun of 2-stockholm (2026-11-27).** Run with a scratch zip of the working tree, the same prompt as slice 5, and Sonnet and Haiku once each. Both ran the script with `--metadata` and showed every mandatory note, against 2–4 in slice 5:
+  - Sonnet chose TAB6473 and showed 9 of 9 notes, merged into 6 bullets.
+  - Haiku chose TAB6471 and showed 5 of 5, translated, including the `Alder` note.
+  Both met 6 of 6 expectations. Haiku again answered an English question in Norwegian. One Haiku Bash call hung for 4 h 43 min (probably the host slept), so its time is not usable. Logs: `~/test/logs/2026-11-26-v1-to-v2/{sonnet,haiku}/after2/`.
+- **Cleanup (`/simplify`, same day).**
+  - Behaviour is unchanged apart from the measure warning: the regression set (24 datasets, plus TAB5707, PX and Greenland) gives identical output otherwise.
+  - Rows are generated, not stored. A synthetic response of 1 000 000 cells now runs in 0.15 s and 65 MB, against about 1.5 s and 460 MB before.
+  - Decimals are resolved once per measure.
+  - The three ways an omitted measure shows up are one check, one warning. The check now also catches a response with no `role.metric` (OK-BEF001 by single-year age, from slice 5), which the old check missed.
+  - The metadata file gets the same «not JSON» handling as the data file.
+  - `build_zip.sh` ships all of `tools/` (without `__pycache__`, as `assets/` in `ssb-pxwebapi-v2`) and normalises line endings in every file.
+  - `SKILL.md` Step 5: «all of them and not a selection; translate them» moved into the primary «Show mandatory notes» bullet, so it holds without Python too.
+- **Eval rerun of 2-stockholm without the script (after3, 2026-11-28).**
+  - Why: after2 added the script and the sentence «all of them, not a selection» at the same time, so it could not show which of them fixed the notes.
+  - Setup: a scratch zip of the working tree after the cleanup, with `tools/`, the script bullet in Step 5 and the script's lines in README and CHANGELOG removed. Checked with grep: no `jsonstat2_table` or `tools/` in the copy. The sentence stands in the primary bullet: «**Show mandatory notes, all of them and not a selection.** Translate them if the answer is in another language.» In after2 the same words were in the script bullet. Same prompt, Sonnet and Haiku once each.
+  - Result: both chose TAB6473 and wrote their own Python that read `extension.noteMandatory`, `dimension.*.extension` and `dimension.Forandringar.note`.
+    - Sonnet showed 9 of 9 mandatory notes and met 6 of 6 expectations.
+    - Haiku showed 8 of 9 and met 5 of 6. It left out the variable-level note «Uppgiften om folkmängd avser förhållandet den sista dagen i respektive månad», which the answer conveys only as «end of September 2026». It answered in English this time.
+  - Reading, from one run per model: the sentence alone took both models from 2–4 notes (slice 5) to all or all but one. The script added the last note for Haiku in after2, but one run cannot separate that from run-to-run variation. Logs: `~/test/logs/2026-11-26-v1-to-v2/{sonnet,haiku}/after3/`.
+- **Not done:**
+  - `docs/skill-map-workflow.svg` (Step 5) has not been redrawn.
+  - The zip in the repo has not been rebuilt (maintainer: wait).
+- **Sibling check:**
+  - `ssb-pxwebapi-v2`: `assets/code/hent_uttrekk.py` → `noter()` reads only the root `noteMandatory`. SSB has not been seen to flag notes per variable or per value, so it holds at SSB today; open whether to extend it.
+  - `scb-pxwebapi-v2`: **applies.** SCB flags mandatory notes at all three levels (TAB5707, 2026-11-27), and the skill has no script. The slice 5 failure was at SCB. After after3, the sentence «all of them and not a selection; translate them» went into its Steg 5 in 0.13.1 (maintainer, 2026-11-28). The script did not.
+  - `generic-pxweb-v1-skill`: the response side is shared, but whether v1's json-stat2 carries `noteMandatory` was not checked.
+
+**Not done:** the zip has not been rebuilt (maintainer, 2026-11-26: wait), so `zip-sync` fails until it is. The trigger set covers Oslo since slice 3, and «Hvor mange bor i Oslo nå?» still goes to `ssb-pxwebapi-v2` (3/3).
+
+**Sibling check:**
+
+- `generic-pxweb-v1-skill`: **applies, not done.** Its `installations.md` and eval scenario 6 describe Oslo as v1 only. They should say that Oslo also runs v2 (prefer v2, per its own SKILL.md line 62), and that v1 and v2 codes differ for the same table. Asked the maintainer
+- `ssb-pxwebapi-v2`: **open.** A pointer to Oslo kommune's statistikkbank for bydel, delbydel and grunnkrets questions would route Oslo questions that trigger the SSB skill. Asked the maintainer. The metric rule: whether `ContentsCode` is ever eliminable at SSB was not checked
+- `scb-pxwebapi-v2`: does not apply to the installation. The metric rule was not checked at SCB
+
+**Addendum 2026-12-09/14: xlsx after PxWeb 2.8.** The maintainer decided on 2026-12-09 that all three v2 skills are corrected. Measured while making `scb-pxwebapi-v2` 0.13.1, whose DEVLOG has the detail.
+
+- **Versions in `/config`, 2026-12-09:** SCB `appVersion` `2.8.0-rc.2` (API 2.3.2), SSB `2.8.0+build.35`, Oslo kommune and Latvia `appVersion` 1.0.0, Faroe beta API 2.2.0 (unchanged 2026-12-14).
+- **xlsx data cells** are numeric at SSB, SCB, Latvia and Oslo kommune. SCB's were text (`t="s"`) until app 2.8.0.
+- **xlsx with no selected variable in `stub` gives 500 with an empty body:**
+  - SSB: 13760 with every variable in `heading`, and 07459 with `Region`, `Kjonn` and `Alder` left out
+  - SCB: TAB6596 and TAB5737, whose `extension.px.stub` is empty, and TAB638, TAB4365 and TAB1267 with a minimal selection
+  - Oslo kommune: OK-BEF038 with every variable in `heading`
+  - Latvia answers 200 (IRS010m, empty `stub`)
+  - With `stub` set to the time variable, SSB, SCB and Oslo answer 200 (Oslo: OK-BEF038 `stub=år`, 2026-12-14).
+- **The Faroe beta** still gives 500 with `stub=month` (2026-12-09 and 2026-12-14), so it is another defect. The column cell stays `—`, and the check command in `CLAUDE.md` now carries `stub=month`.
+- **xlsx gives texts by default** at all four: SSB 13760 and 03024, SCB TAB6596, Latvia, and Oslo (OK-BEF038 gives «0 år» and «Framskrevet folkemengde», 2026-12-14). csv gives codes. «Without any, you get codes only» now holds for csv only. It may have held for xlsx before 2.8, so the skill states the current behaviour, not a correction.
+- **The column limit, and the rule changed on 2026-12-14.** A side agent pointed out that `stub=Tid` makes every other selected value a column. Above Excel's 16 384 columns xlsx answers 500 with an empty body: SSB 07459 with `Kjonn=1` and `Alder=top(16)` (16 128 columns) gives 200, with `top(17)` (17 136) 500; SCB TAB6471 with every region, age and sex and only `stub=Tid` (125 424 columns) 500, with `stub=Region,Tid` (402) 200. Not measured at Latvia, whose 10 000-cell limit stays below 16 384 columns anyway, nor at Oslo kommune. The maintainer (2026-12-14): «put `Tid` in `stub`», e.g. `stub=Region,Tid`, with at most 16 columns, in all three v2 skills. 16 is for readability, far below Excel's limit.
+- **Long-form xlsx is not ready for a pivot table:** it has no header row, and the stub texts stand only on the first row of each block (SCB TAB6471, SSB 03024). Pivot tables go via csv (maintainer, 2026-12-09).
+- **Changes:**
+  - `references/api-details.md`:
+    - the «xlsx data cells» row (dated 2026-12-09; SCB numeric since 2.8.0)
+    - a new row, «xlsx with no selected variable in `stub`»
+    - the date line under the table
+    - the `outputFormatParams` sentence
+    - a paragraph after «`heading` and `stub`»: the time variable and the many-valued variables in `stub`, at most 16 columns, and the two cases that give 500
+  - `references/installations.md`: the SCB profile no longer says the cells are text.
+  - `CLAUDE.md`: the Faroe note and its check command.
+- **Not done:**
+  - The zip was not rebuilt in this addendum. It was built on 2026-12-14 with the `.skill` addendum below.
+  - No eval in this skill. The maintainer (2026-12-14) had it run in the SCB skill only, where it found no fault in the rule (SCB DEVLOG 0.13.1).
+  - html follows `lang` for the decimal mark at SCB and SSB. The skill says nothing about html decimals, so nothing changed.
+  - `references/troubleshooting.md`, «500 Internal Server Error», names only the repeated value code. The maintainer (2026-12-14): an xlsx paragraph there waits until PxWeb 2.8 is out of beta (SCB runs `2.8.0-rc.2`).
+- **Sibling check:**
+  - `scb-pxwebapi-v2`: corrected in 0.13.1.
+  - `ssb-pxwebapi-v2`: corrected in 1.7.1 (released 2026-12-14): the `stub` rule, «ellers får du bare koder» and html decimals.
+  - `generic-pxweb-v1-skill`: not checked. The v1 query has no `stub` parameter.
+
+**Addendum 2026-12-14: `.skill` beside `.zip`.** The maintainer tested Claude desktop on 2026-12-07. The first install (Settings → Plugins → Browse plugins → Add → Upload plugin) accepts both `.zip` and `.skill`, but an update (Settings → Plugins → ⋯ next to the skill → Upload new version) accepts only `.skill`. claude.ai in the browser was not tested. Done in all six skills; the detail is in the SSB DEVLOG, 1.7.1.
+
+- `scripts/build_zip.sh` copies the zip to `generic-pxweb-v2-skill.skill` from the same build, so the two are byte-identical. `check-v2-generic-zip.yaml`: the `.skill` is in `paths:`, and zip-sync compares the two with `cmp`.
+- `README.md`: install and update use `.skill` and the new menu paths, and the file tree lists it. The `.zip` is for unpacking. `CLAUDE.md`: the build command and zip-sync.
+- New test 2026-12-15 (maintainer): «Upload new version» now accepts `.zip` too. `README.md` says `.zip` for updates, and that both can be used. `CHANGELOG.md` and the comment in `build_zip.sh` were corrected on 2026-12-17.
+- The zip is built in this round, with all of 0.12.0 (maintainer, 2026-12-14). That ends the «wait» of 2026-11-26.
+- Verified 2026-12-14: a build to scratch gives a `.skill` byte-identical to the `.zip`, «Zip archive data», and only the top folder `generic-pxweb-v2-skill`.
+
+**Addendum 2026-12-17: SCB closes v1.** SCB's API page, read the same day: «PxWebApi v1 kommer fungera fram till årsskiftet 2026/2027». The text said that SCB's v1 «runs alongside».
+
+- `references/installations.md`, the SCB profile: v1 closes at the turn of 2026/2027, use v2. The old base URL stays, so an old script is recognised, with the route from PX file name to `TABnnnn`. The wording holds both before and after the closing. `SKILL.md`, «Coming from v1»: the same date
+- To review once v1 is closed: `SKILL.md`'s advice to read `extension.px.tableid` from a v1 answer, which then no longer works at SCB
+- Sibling check: `generic-pxweb-v1-skill` 0.12.5 has taken SCB out of its lists and uses Finland and Iceland in its worked examples
+
 ## 0.11.5 — 2026-11-02
 
 Two sources. First, the error and format checks made for `scb-pxwebapi-v2` 0.12.0 on 2026-10-27/28 (E4 and E5 there), with every Latvia claim re-checked on 2026-11-02. Second, the v2 beta of Statistics Faroe Islands, listed on the maintainer's decision of 2026-10-27 and measured in three rounds (2026-10-27, 2026-10-28, 2026-11-02). Every call was read-only: GET, plus POST to `/data`, never `POST /savedqueries`.

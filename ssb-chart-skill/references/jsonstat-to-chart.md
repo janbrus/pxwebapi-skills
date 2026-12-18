@@ -122,7 +122,7 @@ function readStatus(data, flatIdx) {
 }
 ```
 
-I Chart.js: sett `spanGaps: false` på datasettet slik at `null` faktisk lager hull i stedet for å trekke linjer mellom kjente punkter. Flaggene ligger i `dataset.flags` (Steg 3). Bruk dem i en scriptable `pointStyle` (f.eks. hult punkt der `ctx.dataset.flags[ctx.dataIndex]` er satt) og i tooltip-callbacken, og forklar tegnet i en fotnote under diagrammet. SSB forklarer tegnet i tabellens `note` (09842: «* = Foreløpig tall»).
+I Chart.js: sett `spanGaps: false` på datasettet slik at `null` faktisk lager hull i stedet for å trekke linjer mellom kjente punkter. Flaggene ligger i `dataset.flags` (Steg 3). Bruk dem i en scriptable `pointStyle` (f.eks. hult punkt der `ctx.dataset.flags[ctx.dataIndex]` er satt) og i tooltip-callbacken, og forklar tegnet i en fotnote nederst i figuren. SSB forklarer tegnet i tabellens `note` (09842: «* = Foreløpig tall»).
 
 **Foreløpige tall som bare står i noten.** Noen tabeller har ingen `status`, men sier i datasettets `note` hvilke perioder som er foreløpige (09189: «Tallene etter år 2023 (basisåret) er foreløpige.»). Merk de periodene som flagg på samme måte, og siter noten i fotnoten. Gå ikke ut over det noten sier, og spriker notene, si det i fotnoten.
 
@@ -179,4 +179,4 @@ Hardkoding av 2 desimaler gir tooltip som `Personer1: 31 108,00` — feil, og br
 
 ## Helhetlig eksempel (Chart.js v4)
 
-Se `format-guidelines.md` → seksjonen «Vanilla JS + Chart.js» for et komplett eksempel som setter alle stegene over sammen med SSB-paletten, kildelinje og tittel-rensing.
+Se `format-guidelines.md` → seksjonen «Vanilla JS + Chart.js» for et komplett eksempel som setter alle stegene over sammen med SSB-paletten, undertittel, kildelinje og tittel-rensing.

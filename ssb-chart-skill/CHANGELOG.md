@@ -4,8 +4,14 @@ Hva som er annerledes for deg som bruker skillen, nyeste først. Gjeldende versj
 
 Hvorfor og hvordan endringene ble gjort, står i vedlikeholderens logg, [`DEVLOG.md`](https://github.com/janbrus/pxwebapi-skills/blob/main/ssb-chart-skill/DEVLOG.md). Den ligger i repoet, ikke i zip-en.
 
+## 1.5 — 2026-12-17
+
+- **Nytt: overskrift, undertittel, kilde og fotnoter står inne i figuren, også i en chat-widget.** Før sto tittel og kilde i chat-teksten, og fulgte ikke med når figuren ble lagret som bilde. `references/format-guidelines.md` har et komplett Chart.js-eksempel for widget, og de frittstående formatene har fått undertittel og fotnoter.
+- **Rettet: teksten i en chat-widget kunne bli svart på mørk bakgrunn.** Vertens farger leses nå på en måte som virker i begge moduser. Widget-eksemplet maler også bakgrunnen, så et bilde lagret i mørk modus er leselig i et hvitt dokument.
+
 ## 1.4 — 2026-10-23
 
+- Tillegg 2026-12-14, ingen versjonsendring: pakken finnes nå også som `ssb-chart-skill.skill`. Det er den samme fila som `.zip`, og begge kan brukes i Claude.
 - **Rettet: fortellerbuen åpnet for tall som ikke kommer fra SSB.** Siste ledd foreslo en framskriving, og konteksten «vs. mål» inviterte til tall som et inflasjonsmål. Nå er en framskriving bare lov når den er SSBs egen og merket som framskriving, og sammenligningstallene skal være hentet fra SSB i samme samtale.
 
 ## 1.3 — 2026-10-15

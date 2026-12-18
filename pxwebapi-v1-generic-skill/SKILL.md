@@ -12,11 +12,11 @@ description: >
   using MCP tools that query a PxWeb v1 API: the rules for table choice, codes,
   numbers and citation apply whatever the tool.
   For installations already migrated to PxWebApi v2 (SSB `data.ssb.no/api/pxwebapi/v2`,
-  SCB `statistikdatabasen.scb.se/api/v2`) prefer `generic-pxweb-v2-skill`,
-  `ssb-pxwebapi-v2` or `scb-pxwebapi-v2` instead.
+  SCB `statistikdatabasen.scb.se/api/v2`, Oslo kommune), and for rewriting a v1
+  script for v2, prefer `generic-pxweb-v2-skill`, `ssb-pxwebapi-v2` or `scb-pxwebapi-v2` instead.
 license: MIT. LICENSE has complete terms
 metadata:
-  version: "0.12.4"
+  version: "0.12.5"
 ---
 
 # PxWebApi v1 — Generic Skill
@@ -48,18 +48,19 @@ All base URLs below were verified live on 2026-08-28.
 | Agency | Country | Base URL (through DATABASEID) | `?query=` |
 |---|---|---|---|
 | Statistics Norway (SSB) | Norway | `https://data.ssb.no/api/v0/{no\|en}/table` | yes |
-| Statistics Sweden (SCB) | Sweden | `https://api.scb.se/OV0104/v1/doris/{sv\|en}/ssd` | **no** (400) |
 | Statistics Finland | Finland | `https://pxdata.stat.fi/PXWeb/api/v1/{fi\|sv\|en}/StatFin` | yes |
 | Statistics Iceland | Iceland | `https://px.hagstofa.is/pxis/api/v1/is/{database}` | **no** (400) |
 | Statistics Faroe Islands | Faroe Islands | `https://statbank.hagstova.fo/api/v1/{fo\|en}/H2` | yes |
 | Statistics Greenland | Greenland | `https://bank.stat.gl/api/v1/{da\|en\|kl}/Greenland` | yes |
 | Statistics Estonia | Estonia | `https://andmed.stat.ee/api/v1/{et\|en}/stat` | yes |
 
-Three of the seven break the shape this table implies: **Iceland and Finland each host several databases** rather than one, and Iceland serves English from a different APINAME (`pxen`, not a language swap) — see `references/installations.md` for those and for SSB's `table`, which is a DATABASEID that merely reads like a path segment.
+Three of the six break the shape this table implies: **Iceland and Finland each host several databases** rather than one, and Iceland serves English from a different APINAME (`pxen`, not a language swap) — see `references/installations.md` for those and for SSB's `table`, which is a DATABASEID that merely reads like a path segment.
 
-These seven are verified end to end: base URL through DATABASEID, hierarchy walked, `?query=` support probed. **`references/installations.md` holds the broad inventory of 50 known v1 installations** — status, languages and `?config` limits, most of them probed only to the LANGUAGE level. Look there when the user names an agency missing from this table, then walk its hierarchy as in Step 1; and if it appears in neither list, probe it rather than assuming it does not exist.
+These six are verified end to end: base URL through DATABASEID, hierarchy walked, `?query=` support probed. **`references/installations.md` holds the broad inventory of 49 known v1 installations** — status, languages and `?config` limits, most of them probed only to the LANGUAGE level. Look there when the user names an agency missing from this table, then walk its hierarchy as in Step 1; and if it appears in neither list, probe it rather than assuming it does not exist.
 
-**Note:** SSB serves PxWebApi **1.0 at `/api/v0/`** — the `v0` is the URL's API-version segment, not a beta marker. SSB also runs v2 in parallel at `https://data.ssb.no/api/pxwebapi/v2`; so does SCB. When an installation offers both, prefer v2 (`generic-pxweb-v2-skill`) unless the user specifically wants v1.
+**Statistics Sweden (SCB) is left out on purpose:** it closes v1 at the turn of 2026/2027. Use v2 instead, `https://statistikdatabasen.scb.se/api/v2`, with `scb-pxwebapi-v2` or `generic-pxweb-v2-skill`. To move a script that calls `api.scb.se`, see `references/v1-vs-v2.md`.
+
+**Note:** SSB serves PxWebApi **1.0 at `/api/v0/`** — the `v0` is the URL's API-version segment, not a beta marker. SSB also runs v2 in parallel at `https://data.ssb.no/api/pxwebapi/v2`; so does Oslo kommune (`https://statistikkbanken.oslo.kommune.no/api/v2`). When an installation offers both, prefer v2 (`generic-pxweb-v2-skill`) unless the user specifically wants v1.
 
 ---
 
@@ -105,7 +106,7 @@ The v1 URL is assembled from fixed parts:
 {host}/{APINAME}/{APIVERSION}/{LANGUAGE}/{DATABASEID}/{LEVEL1}/…/{LEVELN}/{TABLEID}
 ```
 
-For example `https://api.scb.se/OV0104/v1/doris/sv/ssd/BE/BE0101/BE0101A/BefolkManadCKM`, where `OV0104` is APINAME, `v1` is APIVERSION, `doris` is a routing segment, `sv` is LANGUAGE and `ssd` is DATABASEID.
+For example `https://pxdata.stat.fi/PXWeb/api/v1/en/StatFin/vaerak/11rd.px`, where `PXWeb/api` is APINAME (it can be more than one segment), `v1` is APIVERSION, `en` is LANGUAGE, `StatFin` is DATABASEID, `vaerak` is LEVEL1 and `11rd.px` is TABLEID.
 
 If you do not know an installation's base URL, walk it down from the top: a GET on `.../{APIVERSION}/{LANGUAGE}` lists the databases, and a GET on `.../{LANGUAGE}/{DATABASEID}` lists the first level. Every level returns a JSON array of nodes.
 
@@ -141,9 +142,9 @@ Two routes. Use search where it exists; otherwise navigate.
 **a) Navigate the hierarchy (works everywhere).** GET any level to list its children:
 
 ```
-GET {base_url}/BE
-→ [{"id":"BE0001","type":"l","text":"Namnstatistik"},
-   {"id":"BE0101","type":"l","text":"Befolkningsstatistik"}, …]
+GET {base_url}
+→ [{"id":"matk","type":"l","text":"Accommodation statistics"},
+   {"id":"vaerak","type":"l","text":"Population structure"}, …]
 ```
 
 Each node has `id`, `text` and `type`:
@@ -208,7 +209,7 @@ Each variable object has `code` and `text` (both required), plus optional `elimi
 - **There may be no metric variable at all.** Many tables outside the Nordic core have no `ContentsCode`-equivalent: the whole table measures one thing, named only in the title. Statistics Greenland's `BEXST8.px` has variables `age`, `place of birth`, `gender`, `time` and nothing else — its data response comes back with `role: {"time": ["time"]}`, no `metric` and no `geo`. When `role.metric` is absent, do not hunt for it: read the measure off the table title and the subject level, and say so explicitly when presenting.
 - **No units or decimals.** Also only in the data response (`dimension.{metric}.category.unit`) — and some installations omit `unit` there too.
 - **No codelists or aggregations.** Groupings such as five-year age bands or merged-municipality time series exist and are usable via the `agg:` filter, but are invisible here — on file-based installations they are separate `.vs`/`.agg` files that the API never reads. See `references/query-syntax.md` for how to discover them and `references/px-files-and-classifications.md` for how they are structured.
-- **Which route gives you a total.** `elimination: true` usually means the total is *not* in `values` and you get it by omitting the variable — but some tables offer both routes (Greenland's `age` has an explicit `-1` = "Total" *and* `elimination: true`; verified to give the same figure either way), some offer only an explicit code (SCB's `TotSA`/`TotSa`), and some only omission (SSB's `Kjonn` in 07459). Scan `valueTexts` for "Total" / "I alt" / "Hele landet" before deciding. See `references/query-syntax.md`.
+- **Which route gives you a total.** `elimination: true` usually means the total is *not* in `values` and you get it by omitting the variable — but some tables offer both routes (Greenland's `age` has an explicit `-1` = "Total" *and* `elimination: true`; verified to give the same figure either way), some offer only an explicit code (Statistics Iceland's `MAN00101.px`: `Total` on `Kyn`, `-1` on `Aldur`, no `elimination`), and some only omission (SSB's `Kjonn` in 07459). Scan `valueTexts` for "Total" / "I alt" / "Hele landet" before deciding. See `references/query-syntax.md`.
 
 ### Step 4: Build the query and POST it
 
@@ -256,7 +257,7 @@ Leaving a variable out of `"query"` is normal and useful. What you get back depe
 2. `elimination: true` **but** no elimination value → all its values are aggregated into one.
 3. `elimination: false` (including when the property is absent) → **all** of the variable's values are returned.
 
-Rule 3 is the one that bites. On SCB's `BefolkManadCKM`, omitting `Alder` (`elimination` absent) returns all **134** age values rather than a total. Omitting a `time` variable returns the entire time series — deliberately used to build queries that never need updating.
+Rule 3 is the one that bites. In Statistics Finland's `135y.px`, omitting the age variable (`elimination` absent) returns all **nine** age groups rather than a total, and they overlap (`15-74`, `15-64`, `15-24` …), so their sum counts people several times. In Iceland's `MAN00101.px` the values you get include the total itself, so the sum is exactly double. Omitting a `time` variable returns the entire time series — deliberately used to build queries that never need updating.
 
 An empty query `{"query": [], "response": {…}}` is legal and applies these rules to every variable. On a municipality-level table that typically yields whole-country totals for all periods.
 

@@ -12,7 +12,7 @@ description: >
   datakilder — da er en annen dataviz-skill riktig valg.
 license: MIT. LICENSE has complete terms
 metadata:
-  version: "1.4"
+  version: "1.5"
   source: https://github.com/janbrus/pxwebapi-skills/tree/main/ssb-chart-skill
 ---
 
@@ -32,7 +32,7 @@ Denne skillen styrer visuell presentasjon av norsk offentlig statistikk fra SSB.
 
 4. **Tilgjengelighet (WCAG AA).** Ikke-tekstelementer: ≥3:1 kontrast. Tekst: ≥4.5:1 (≥3:1 for stor tekst). Aldri stol på farge alene — bruk form, mønster eller direkte merking som supplement.
 
-5. **Kildeangivelse.** Hvert diagram skal inneholde kilde og tidsperiode. Se «Tekst og merking» → «Kilde» for fullstendig flerspråklig formulering.
+5. **Overskrift, undertittel og kilde står inne i figuren.** Det gjelder alle figurer, uansett rendringsmål: en figur med SSB-tall skal aldri skilles fra kilden sin. Hva hver del inneholder, står i «Tekst og merking».
 
 6. **Datakvalitet synliggjøres, ikke skjules.** Manglende verdier (`null` i `value`, med status-koder `"."`, `".."`, `":"` — se `ssb-pxwebapi-v2`-skillen for full liste) rendres som visuelle hull (`null` i datasettet, ingen linje mellom kjente punkter). Aldri interpoler, drop, eller gjenta naboverdier for å «fylle» dataene — statistisk integritet veier mer enn visuell glatthet. **En status på en celle som har tall** (f.eks. `"*"` = foreløpig tall) er et flagg, ikke et hull: tegn punktet, merk det og forklar tegnet i en fotnote. For tabeller: vis statussymbolet (`..`, `:`) i cellen, ikke `0`; et flagget tall vises med tegnet etter tallet.
 
@@ -52,20 +52,21 @@ Denne skillen brukes i to helt ulike rendringskontekster, og de deler ikke samme
 
 **A. Inline chat-widget** (f.eks. `visualize:show_widget` / tilsvarende verktøy som rendrer direkte i samtalen)
 
-Disse verktøyene har sitt eget vertsdesignsystem (layout, CSS-variabler, typografi, mørk modus) som SSB-stilen ikke skal overstyre i sin helhet. Kun dette styrer skillen i en widget:
+Disse verktøyene har sitt eget vertsdesignsystem (layout, CSS-variabler, typografi, mørk modus) som SSB-stilen ikke skal overstyre i sin helhet. Skillen styrer to ting i en widget:
 
 - **Data-blekk** — alt som koder en verdi: datalinjer, søyler, punkter, kartflater og heatmap-celler bruker SSB-paletten som standard (`#00824D`, `#1D9DE2`, `#C78800` osv.), hardkodet som hex. Canvas-baserte biblioteker (Chart.js m.fl.) kan uansett ikke lese CSS-variabler, så hardkodet hex her er riktig og nødvendig.
+- **Overskrift, undertittel, kilde og fotnoter** — tegnes i canvas, ikke som HTML rundt det. Da følger de med når figuren lagres som bilde. **Regelen går foran vertens generelle råd om å holde tekst utenfor widgeten.** Det er et bevisst valg, se kjerneprinsipp 5. Farger og skrift er vertens, lest med `getComputedStyle`: `--text-primary` på overskriften, `--text-secondary` på undertittel, kilde og fotnoter, og `--font-sans` på all tekst. Bruk ikke SSB-hex som `#274247` på tekst her, det ødelegger mørk modus. Benevningen på y-aksen tegnes også i canvas, vannrett over aksen. Er widgeten SVG (D3, Recharts), brukes `<text>` i samme SVG. Komplett eksempel: `references/format-guidelines.md` → «Widget: overskrift, undertittel og kilde i canvas».
 
 Alt annet følger vertens konvensjoner, ikke tabellene lenger ned i denne skillen:
 
 - **Akser, rutenett, bakgrunn, generell tekst** — bruk vertens fargetoken/design (f.eks. `getComputedStyle` mot `--text-muted`, `--border` osv. der verten støtter det), ikke de hardkodede SSB-hex-verdiene fra «Tekst og merking» → «Akser».
 - **Mørk modus** — obligatorisk. Vertens tokens løser dette automatisk; hardkodede lys-modus-farger som `#274247` eller `#D9DFE0` skal ikke skrives direkte inn i widget-DOM-en.
-- **Tittel og kilde** — skrives ikke inn i widgeten. Verten krever ofte at forklarende tekst ligger i selve chat-svaret, ikke i widget-koden. Skriv deklarativ tittel og kildelinje (jf. «Tekst og merking» → «Kilde») i svarteksten rundt widget-kallet i stedet.
 - **Tabeller** — rendres ikke med SSB-tabellstilen i en widget. Bruk vanlig markdown-tabell i chat-svaret. Seksjonen «Tabellformatering» lenger ned gjelder ikke her.
+- **Chat-svaret rundt figuren** — følg svarmalen i `ssb-pxwebapi-v2` (`assets/svarmal.no.md`, engelsk: `svarmal.en.md`) når den er tilgjengelig: setningen som svarer på spørsmålet, tegnforklaring, noter fra SSB og «Slik ble tallene hentet». Overskrift og kilde trenger ikke gjentas der når de står i figuren.
 
 **B. Frittstående leveranse** (nedlastbar HTML-fil, PDF-rapport, Excel-dashboard, eller annen artefakt brukeren laster ned/åpner utenfor selve samtalen)
 
-Her gjelder resten av denne skillen uavkortet: full SSB-fargepalett (kategorisk, sekvensiell, divergerende), SSB-typografi (Roboto Condensed/Open Sans), tittel og kilde skrevet inn i selve diagrammet/dokumentet, og SSB-tabellstilen fra «Tabellformatering».
+Her gjelder resten av denne skillen uavkortet: full SSB-fargepalett (kategorisk, sekvensiell, divergerende), SSB-typografi (Roboto Condensed/Open Sans), overskrift, undertittel og kilde skrevet inn i selve diagrammet/dokumentet, og SSB-tabellstilen fra «Tabellformatering».
 
 **Usikker på hvilken kategori du er i?** Spør deg selv: forsvinner visningen når samtalen lukkes (widget), eller er den ment å leve videre som fil (frittstående)? Er du fortsatt usikker, ikke gjett — spør brukeren.
 
@@ -147,6 +148,7 @@ Gjelder begge rendringsmål når fargen ligger på selve datamerket (søyle, pil
 | Element         | Font             | Størrelse | Vekt    | Farge                  |
 | --------------- | ---------------- | --------- | ------- | ---------------------- |
 | Diagramtittel   | Open Sans        | 20px      | Bold    | `#274247`              |
+| Undertittel     | Open Sans        | 14px      | Regular | `#274247`              |
 | Benevning       | Open Sans        | 14px      | Regular | `#274247`              |
 | Akselabels      | Open Sans        | 12px      | Regular | `#274247`              |
 | Kilde/fotnote   | Open Sans        | 11px      | Regular | `#274247`              |
@@ -199,6 +201,8 @@ Se `references/chart-selection.md` for detaljert beslutningsmatrise. Hurtigguide
 
 Hvis du ikke kan utvide deklarativt fra konteksten, bruk minimum den rensede contents-strengen som tittel og la annotasjonen gjøre observasjonen.
 
+**Undertittel** — Sier hva tallene er: statistikkvariabel, utvalg, eventuell justering (f.eks. sesongjustert eller faste priser) og periode. Eksempel: «Folkemengde 1. januar, hele landet, 2015–2025».
+
 **Direkte merking** — Merk dataserier direkte på diagrammet. Bruk legend kun når direkte merking skaper overlapp. Plasser legend over eller til høyre — aldri under.
 
 **Akser:**
@@ -208,12 +212,7 @@ Hvis du ikke kan utvide deklarativt fra konteksten, bruk minimum den rensede con
 - Frittstående leveranse: rutenett heltrukket lys grå `#D9DFE0`, også loddrett i linjediagram; nullinje og akselinje tynn `#899597`. Stiplet er forbeholdt prognoser og brudd.
 - Inline widget: bruk vertens gridline-/akselinjetokens i stedet for disse hex-verdiene — se «Rendringsmål»
 
-**Kilde** — Kilde og siste oppdateringsdato skal alltid følge med, men plasseringen avhenger av rendringsmål:
-
-- **Frittstående leveranse:** skrives nederst i selve diagrammet/dokumentet i `#274247`, som beskrevet under.
-- **Inline widget:** skrives i chat-svarteksten rett under/over widget-kallet, ikke inni widget-koden — se «Rendringsmål».
-
-Formulering (gjelder begge):
+**Kilde og fotnoter** — Står nederst inne i figuren, i begge rendringsmål. Fargen er `#274247` i en frittstående leveranse og vertens `--text-secondary` i en widget. Fotnotene kommer først: én for hvert statustegn i figuren, med SSBs forklaring, og én for hver serie som mangler, med årsaken. Kilden med siste oppdateringsdato står sist og er alltid med:
 
 - Norsk: `Kilde: SSB, tabell {id}. Sist oppdatert: {YYYY-MM-DD}.`
 - English: `Source: Statistics Norway, table {id}. Last updated: {YYYY-MM-DD}.`
@@ -228,7 +227,7 @@ Eksempel:
 Kilde: SSB, tabell 07459. Sist oppdatert: 2026-02-27.
 ```
 
-**Annotasjoner** — Korte notater direkte på diagrammet for anomalier eller vendepunkter. Tekst i `#274247`, koblet til data med tynn `#899597` linje. Maks 2–3 per diagram.
+**Annotasjoner** — Korte notater direkte på diagrammet for anomalier eller vendepunkter. Tekst i `#274247`, koblet til data med tynn `#899597` linje (i widget: vertens tokens). Maks 2–3 per diagram.
 
 ---
 
@@ -266,7 +265,7 @@ Bruk **utheving-paletten** for å styre oppmerksomhet: SSB Grønn på nøkkelser
 Før du leverer en visualisering, verifiser:
 
 - [ ] Rendringsmål avklart FØRST: inline widget eller frittstående leveranse? (se «Rendringsmål»)
-- [ ] Deklarativ tittel som oppsummerer innsikten — i widget: i chat-teksten, ikke inni widget-koden
+- [ ] Deklarativ overskrift, undertittel med periode, kilde og fotnoter står inne i figuren — begge rendringsmål; i widget tegnet i canvas med vertens farger og skrift
 - [ ] Riktig diagramtype for data og budskap
 - [ ] Y-aksen starter på 0 for søyle- og arealdiagram
 - [ ] Data-blekk (serier, kartflater, heatmap-celler) i riktig kategorisk rekkefølge (SSB-paletten eller brukerens farger) — gjelder begge rendringsmål
@@ -274,7 +273,6 @@ Før du leverer en visualisering, verifiser:
 - [ ] Direkte merking brukt der mulig
 - [ ] Akser merket med enheter
 - [ ] Rutenett/akselinjer: SSB-hex kun for frittstående leveranse; vertens tokens i widget
-- [ ] Kilde og tidsperiode synlig — i diagrammet (frittstående) eller i chat-teksten (widget)
 - [ ] WCAG AA: ≥3:1 ikke-tekst, ≥4.5:1 tekst
 - [ ] Diagrammet fungerer uten farge (form/label-backup)
 - [ ] Mørk modus fungerer — vertens tokens i widget; sjekk kontrast manuelt i frittstående HTML/PDF

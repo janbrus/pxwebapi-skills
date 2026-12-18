@@ -22,7 +22,8 @@ ssb-histstat-skill/
 ├── SKILL.md                              # Hovedinstruksjoner: arbeidsflyt + decision tree
 ├── README.md                             # Denne filen
 ├── CHANGELOG.md                          # Endringslogg — versjon står i SKILL.md-frontmatter
-├── ssb-histstat-skill.zip                # Ferdigpakket skill — last opp i Claude.ai, eller pakk ut i .agents/skills/ for ChatGPT/Codex
+├── ssb-histstat-skill.skill              # Ferdigpakket skill — last opp i Claude
+├── ssb-histstat-skill.zip                # Samme pakke som .skill — pakk ut i .claude/skills/, eller i .agents/skills/ for ChatGPT/Codex
 └── references/
     └── structure.md                      # Annotering av huben /a/histstat/publikasjoner/: 25 emnesider, 12 serier, 9 periodika, bibliografi, filnavn-konvensjoner
 ```
@@ -33,11 +34,13 @@ ssb-histstat-skill/
 
 ### Claude.ai og Claude desktop
 
-1. Last ned [ssb-histstat-skill.zip](ssb-histstat-skill.zip) (*Download raw file* på GitHub), eller bygg den fra repoet med `scripts/build_zip.sh` (ikke zip mappen selv — da følger `CLAUDE.md` og `scripts/` med). Pakken har toppmappe `ssb-histstat/`
-2. Gå til **Settings > Skills** → **+ Add** → **Upload skill**
-3. Velg ZIP-filen
+1. Last ned [ssb-histstat-skill.skill](ssb-histstat-skill.skill) (*Download raw file* på GitHub), eller bygg den fra repoet med `scripts/build_zip.sh` (ikke pakk mappen selv — da følger `CLAUDE.md` og `scripts/` med). Pakken har toppmappe `ssb-histstat/`
+2. Gå til **Settings → Plugins → Browse plugins → Add → Upload plugin**
+3. Velg `.skill`-fila
 
-Under **Settings > Capabilities** må *Cloud code execution and file creation* være på. For å oppdatere laster du ned den nye ZIP-filen, åpner skillen under **Settings > Skills** og velger **⋮** → **Replace**. [Skjermbilder](https://github.com/janbrus/pxwebapi-skills#claudeai-og-claude-desktop).
+Menyene er fra Claude desktop (desember 2026). `.zip`-fila er den samme pakken, og begge kan brukes.
+
+Under **Settings > Capabilities** må *Cloud code execution and file creation* være på. For å oppdatere laster du ned den nye `.zip`-fila, går til **Settings → Plugins**, klikker **⋯** ved skillen → **Upload new version** og velger fila. [Skjermbilder](https://github.com/janbrus/pxwebapi-skills#claudeai-og-claude-desktop).
 
 ### Claude Code
 

@@ -1,6 +1,6 @@
 # Kort instruks: SSB PxWebApi v2
 
-*For deg som bruker en gratisversjon av ChatGPT, Claude, Gemini eller en annen chat uten skills. Bygger på `ssb-pxwebapi-v2` SKILL.md v1.7.0. Har du en betalt plan med skills, eller kaller du API-et fra kode, bruk hele skillen: [`../SKILL.md`](../SKILL.md) og [`../references/`](../references/), eller <https://github.com/janbrus/pxwebapi-skills/tree/main/ssb-pxwebapi-v2-skill>*
+*For deg som bruker en gratisversjon av ChatGPT, Claude, Gemini eller en annen chat uten skills. Bygger på `ssb-pxwebapi-v2` SKILL.md v1.7.1. Har du en betalt plan med skills, eller kaller du API-et fra kode, bruk hele skillen: [`../SKILL.md`](../SKILL.md) og [`../references/`](../references/), eller <https://github.com/janbrus/pxwebapi-skills/tree/main/ssb-pxwebapi-v2-skill>*
 
 Slik bruker du den:
 
@@ -82,7 +82,7 @@ Bruker skriver norsk → svar norsk, `lang=no`. Engelsk → engelsk, `lang=en`. 
 - Alltid enhet, og basisperiode for indekser (`basePeriod`, f.eks. 2025=100).
 - Kommenter **kun** tallene i uttrekket. Har tabellen standardfeil eller feilmargin, hent den med før du kaller en forskjell reell.
 - **Gjør uttrekket etterprøvbart:** vis GET-URL-en, og oppgi hvilke koder et vagt begrep ble til (f.eks. «mat»), hvilken kodeliste du brukte og hvilke dimensjoner du utelot. Responsen registrerer ingen av delene.
-- Tilby nedlasting: bytt `outputFormat` i URL-en til `xlsx` når dataene skal i Excel (ekte tall, Excel velger desimaltegn).
+- Tilby nedlasting: bytt `outputFormat` i URL-en til `xlsx` og legg `Tid` og variablene med mange verdier i `stub` (f.eks. `&stub=Region,Tid`, høyst 16 kolonner) når dataene skal i Excel (ekte tall, Excel velger desimaltegn).
 
 ## Tabeller å starte med
 

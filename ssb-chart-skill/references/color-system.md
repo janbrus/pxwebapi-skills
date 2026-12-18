@@ -351,26 +351,32 @@ const SSB_CHARTJS_DEFAULTS = {
 - **Søyle- og arealdiagram:** `scales.y.beginAtZero = true` (alltid — SSB-prinsipp 2). Søyler: `scales.x.grid.display = false` (ingen støttelinjer langs kategoriaksen), og `categoryPercentage: 0.67, barPercentage: 1` gir luft på halve søylebredden.
 - **Linjediagram:** `scales.y.beginAtZero = true` som utgangspunkt. `false` er greit når endringen er budskapet og startverdien står synlig på aksen; for indekser (f.eks. KPI med basis 100), marker basisår tydelig med annotasjon. Loddrette støttelinjer (`scales.x.grid`) beholdes.
 - **Legend-posisjon:** `top` eller `right` — aldri `bottom`. Under diagrammet kolliderer legend med kildelinjen og blir lest som en del av den (SKILL.md → «Tekst og merking»). Foretrekk uansett direkte merking av seriene, og bruk legend først når direkte merking gir overlapp.
-- **Kildelinje (frittstående leveranse):** bruk `plugins.subtitle` med `position: 'bottom'` og `color: '#274247'` (lever i canvas, følger med ved PNG-eksport). Se `format-guidelines.md` → «Vanilla JS + Chart.js v4». **I widget:** `display: false` — tittel og kilde skrives i chat-svarteksten.
+- **Undertittel og kildelinje (begge rendringsmål):** undertittelen i `plugins.subtitle` med `position: 'top'`, fotnoter og kilde i en egen plugin nederst. Alt lever i canvas og følger med ved PNG-eksport. Fargen er `#274247` frittstående og vertens tokens i widget. Kode for begge: `format-guidelines.md` → «Vanilla JS + Chart.js v4».
 
-**Widget-variant:** behold `backgroundColor`-arrayet uendret og overstyr chrome med vertens tokens:
+**Widget-variant:** behold `backgroundColor`-arrayet uendret og overstyr chrome med vertens tokens. Varianten viser bare fargene og skriften; hele figuren, med tekstene, fotnotene og kilden, står i `format-guidelines.md` → «Widget: overskrift, undertittel og kilde i canvas».
 
 ```js
-const css = getComputedStyle(document.documentElement);
-const text = css.getPropertyValue('--text-muted').trim() || 'currentColor';
-const grid = css.getPropertyValue('--border').trim() || 'rgba(128,128,128,.25)';
+// canvas = lerretet diagrammet tegnes i. Tokenene leses gjennom det: rått fra :root kan verdien være
+// light-dark(…), som canvas ikke forstår. Mangler tokenet, arves vertens tekstfarge og skrift.
+const hostStyle = (prop, token) => {
+  canvas.style[prop] = `var(${token})`;
+  return getComputedStyle(canvas)[prop];
+};
+const title = hostStyle('color', '--text-primary');
+const text = hostStyle('color', '--text-secondary');
+const grid = hostStyle('color', '--border, rgba(128, 128, 128, .25)');
 
 // Global tekstfarge og font fra verten, ikke SSB-verdiene over:
 Chart.defaults.color = text;
-Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.font.family = hostStyle('fontFamily', '--font-sans');
 
 const widgetOptions = {
   ...SSB_CHARTJS_DEFAULTS,
   borderColor: grid,
   plugins: {
-    title: { display: false },     // tittel hører til chat-teksten
-    subtitle: { display: false },  // kildelinjen hører til chat-teksten
-    legend: { position: 'top', labels: { color: text } },
+    title: { display: true, align: 'start', color: title },    // teksten settes per diagram
+    subtitle: { display: true, align: 'start', color: text },  // undertittelen; kilden har egen plugin
+    legend: { position: 'right', labels: { color: text } },    // over plottet ville den truffet benevningen
     tooltip: {},                   // vertens default, ikke SSB-hvit med #274247-tekst
   },
   scales: {
@@ -398,7 +404,7 @@ def apply_ssb_theme():
         'axes.titleweight': 'bold',
         'axes.titlesize': 20,
         'axes.titlelocation': 'left',
-        'axes.titlepad': 28,              # plass til benevningen over y-aksen
+        'axes.titlepad': 52,              # plass til undertittelen og benevningen
         'axes.labelsize': 14,
         'axes.labelcolor': '#274247',
         'axes.edgecolor': '#899597',

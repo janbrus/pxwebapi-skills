@@ -20,7 +20,7 @@ v1 is not "v2 with fewer features" — the request shape is genuinely different,
 discovery drive most of the guidance.
 
 Like its sibling `generic-pxweb-v2-skill`, this skill is **vendor-neutral**. Where a behaviour is
-agency-specific (SSB's `K-`/`F-` aggregation prefixes, SCB's `TotSA` totals), say so explicitly
+agency-specific (SSB's `K-`/`F-` aggregation prefixes, Statistics Finland's `SSS` totals), say so explicitly
 rather than presenting it as universal.
 
 ## Layout
@@ -50,7 +50,7 @@ rather than presenting it as universal.
     `role.geo`; `describedby` is URNs at SSB (two in one string on `Region`) and plain text at
     SCB; no `link.related`, no `codelists`, `discontinued` always `null`
   - `troubleshooting.md` — HTTP codes and the three distinct v1 error payloads
-  - `installations.md` — the broad inventory: 50 known v1 installations with status, languages
+  - `installations.md` — the broad inventory: 49 known v1 installations with status, languages
     and `?config` limits, grouped by country
   - `px-files-and-classifications.md` — file-based vs relational installations, `.vs`/`.agg` file
     structure, and the PX keywords behind the API's metadata (`ELIMINATION`, `AGGREGALLOWED`, …)
@@ -84,11 +84,12 @@ rather than presenting it as universal.
   Percent-encode `(`/`)` inside link URLs, since llms.txt parsers end the link at the first `)`.
   There is no checker for them; re-probe the Finland example by hand when you touch it, and keep
   the template's rules in step with `SKILL.md` — it is a condensed copy.
-- `scripts/build_zip.sh` — builds `generic-pxweb-v1-skill.zip` from the user-facing files only
+- `scripts/build_zip.sh` — builds `generic-pxweb-v1-skill.zip`, and a byte-identical `generic-pxweb-v1-skill.skill`, from the user-facing files only
   (`SKILL.md`, `README.md`, `CHANGELOG.md`, `references/`) plus `LICENSE` from the repo root.
   `LICENSE` (MIT) lives in the **repo root** and covers the whole repo; `build_zip.sh` copies it into the package because MIT requires the notice to travel with every copy, and the zip is the copy that gets handed out. Don't add a per-skill `LICENSE` — edit the root one, and rebuild **all six** zips when it changes (every zip-sync workflow has `LICENSE` in its `paths:` filter). `SKILL.md` frontmatter carries `license: MIT. LICENSE has complete terms` (the optional Agent Skills field — keep it short, it names the file beside `SKILL.md` in the zip); never put licence text in the body, which is loaded on every trigger.
   CI (`.github/workflows/check-v1-zip.yaml`, in the **repo root**, not here) rebuilds it and
-  `diff -r`s against the committed ZIP, so an outdated ZIP fails the build.
+  `diff -r`s against the committed ZIP, so an outdated ZIP fails the build, and `cmp`s the
+  `.skill` against the ZIP.
 
 ## Release checklist
 
@@ -105,7 +106,7 @@ Every content change:
 5. If you changed a step, an endpoint or a limit that `docs/skill-map-workflow.svg` shows, redraw
    it. It is outside the ZIP, so CI will not catch it drifting.
 
-**The README duplicates two things on purpose** — the seven-row installation table and the file
+**The README duplicates two things on purpose** — the six-row installation table and the file
 tree. README is for humans, `SKILL.md` for the model. That means an installation change has to be
 made in three places: `SKILL.md`, `README.md` and `references/installations.md`.
 
@@ -146,14 +147,20 @@ made in three places: `SKILL.md`, `README.md` and `references/installations.md`.
   `?config`, not `/config`; testing only the path form produced a wrong "v1 has no config endpoint"
   claim that survived several revisions of this skill.
 - **The inventory has two levels, and they are verified to different depths.** The table in
-  `SKILL.md` is the *operational* list: seven installations with a base URL through DATABASEID,
+  `SKILL.md` is the *operational* list: six installations with a base URL through DATABASEID,
   the hierarchy walked, and the `?query=` support column probed — search is genuinely absent
   (400) at SCB and Statistics Iceland, and that is load-bearing for the workflow.
-  `references/installations.md` is the *broad* inventory: 50 installations — 49 from the R package
+  `references/installations.md` is the *broad* inventory: 49 installations — 48 from the R package
   `pxweb`, verified only to the LANGUAGE level (root endpoint returns JSON, `?config` read).
   Re-probe before adding a row to either. An entry may not move from the broad list to the
   `SKILL.md` table without probing `?query=` and finding its DATABASEID — that is exactly the
   work the two levels distinguish.
+- **SCB is left out of both lists on purpose** (maintainer, 2026-12-17): it closes v1 at the turn of
+  2026/2027. Don't add it back when regenerating from the R catalogues. Statements about «all seven
+  verified installations» are dated measurements that included SCB, so leave the number in them. The
+  worked examples use Statistics Finland (`11rd.px`, `135y.px`) and Iceland (`MAN00101.px`) instead.
+  Don't use `11ra.px` in new examples: eval scenario 1 asks about it. Once SCB has closed v1, go
+  through the remaining facts about its v1 together.
 - **`?config` outranks every other source of limits.** Agencies' published figures and
   third-party catalogues are wrong often enough to be unusable: across the 26 installations the
   R catalogue and `?config` both describe, 10 disagree on the call limit and 10 on the value

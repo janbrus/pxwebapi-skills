@@ -16,13 +16,14 @@ The observed `title` values and what each one means:
 
 | `title` | Cause | Fix |
 |---|---|---|
-| `Non-existent variable` | A `variableCode` / `valueCodes[…]` key is not in the table | Re-fetch metadata and compare the name. Variable and value codes are **not** case-sensitive (`tid`, `contentscode`, `TOP(1)` all accepted on SSB, SCB and Latvia, 2026-09-09), so this error means the name is wrong, not its case. Codelist IDs *are* case-sensitive — see `codelists-and-filters.md` |
+| `Non-existent variable` | A `variableCode` / `valueCodes[…]` key is not in the table | Re-fetch metadata and compare the name. Variable and value codes are **not** case-sensitive (`tid`, `contentscode`, `TOP(1)` all accepted on SSB, SCB and Latvia, 2026-09-09; `ÅR` at Oslo kommune), so this error means the name is wrong, not its case — or that a non-ASCII letter in it was sent raw: `valueCodes[år]` gives this title at Oslo kommune, `valueCodes[%C3%A5r]` works. Codelist IDs *are* case-sensitive — see `codelists-and-filters.md` |
 | `Non-existent value` | The variable exists, the value code does not | Check `dimension.{var}.category.index`; watch for codelist prefixes |
 | `Missing selection for mandantory variable` | A variable with `elimination: false` was omitted | Add it. Note the API's spelling, `mandantory` (sic) — quote it as-is or a log search won't match |
 | `Too many cells selected` | Result exceeds `maxDataCells` from `/config` | Narrow the selection — see "Too many cells" below. Also sets `detail`, which repeats the title |
 | `Illegal selection expression` | A function with a comma — `range(a,b)`, `top(N,offset)`, `bottom(N,offset)` — written bare in a **GET** URL | Wrap it in square brackets: `valueCodes[Tid]=[range(2024M01,2024M03)]`. The comma is the GET list separator. In a POST body use the bare string instead — see `codelists-and-filters.md` |
 | `Unsupported output format` | `outputFormatParams` sent with json-stat2, or a format the installation does not serve | See "Other causes" below. Also sets `detail`. SSB, SCB and Latvia, 2026-10-28 |
 | `Non-existent table` | Unknown table ID. **HTTP 400 from `/data`**, 404 from `/tables/{id}` and `/metadata`; the body says `"status":404` in all three | Search with `/tables?query=` — see 404 below. SSB, SCB and Latvia, 2026-10-28 |
+| `Unsupported language` | `lang=` is not in `/config` `languages` — e.g. `lang=en` at Oslo kommune, which is Norwegian only | Use a language from `/config`. SSB, SCB and Oslo kommune, 2026-11-26 |
 
 Useful positive finding: this payload shape is **identical across installations** — all five titles verified on SSB, SCB and Latvia (2026-09-08), including the `mandantory` spelling. Unlike PxWebApi v1 — where several installations return a bare `Bad Request` with no diagnostic and you have to bisect the selection to find the offending part — a v2 400 tells you what went wrong. Read the `title` before changing anything.
 
@@ -44,7 +45,7 @@ curl: (3) bad range in URL position 66:
 
 Pass `-g` (`--globoff`), or URL-encode the brackets as `%5B`/`%5D` — the API accepts both. The same applies to bracketed expressions such as `[range(2024M01,2024M03)]`. If you get no JSON at all, check this first.
 
-`-g` does not encode anything else. Non-ASCII letters must be percent-encoded (`ä` → `%C3%A4`), or passed with `curl -G --data-urlencode "query=…"`. Raw UTF-8 fails differently per installation (verified 2026-10-14): a search returns 200 with 0 hits at SCB (`folkmängden`) and Latvia (`iedzīvotāji`, 357 hits encoded), and 400 with an HTML page at SSB (`lønnsindeks`). A codelist ID with a non-ASCII letter (SCB `vs_CKM02Län`) gives 400.
+`-g` does not encode anything else. Non-ASCII letters must be percent-encoded (`ä` → `%C3%A4`), or passed with `curl -G --data-urlencode "query=…"`. Raw UTF-8 fails differently per installation (verified 2026-10-14): a search returns 200 with 0 hits at SCB (`folkmängden`) and Latvia (`iedzīvotāji`, 357 hits encoded), and 400 with an HTML page at SSB (`lønnsindeks`). Oslo kommune answers a raw search like SCB (`kjønn`: 0 hits, 33 encoded), and a raw letter in a variable code with 400 `Non-existent variable` (2026-11-26). A codelist ID with a non-ASCII letter (SCB `vs_CKM02Län`) gives 400.
 
 ### 403 Forbidden
 
@@ -62,7 +63,7 @@ Rate-limited. The limit is announced in `/config` *or* in `x-ratelimit-*` header
 
 ### 500 Internal Server Error
 
-**A repeated value code.** Listing the same code twice for one variable — `valueCodes[Region]=0301,0301`, or `["0301", "0301"]` in a POST body — returns 500 with an **empty body**, not a 400 with a diagnostic. Two identical codes are enough. Verified on all three installations 2026-09-09 (SSB `0301,0301`, SCB `2023,2023`, Latvia `2020M01,2020M01`), in both GET and POST. Which variables fail varies: at SCB only `Tid` and `ContentsCode` give 500, while duplicates in `Region`, `Alder` and `Kon` are silently dropped (TAB6471, 2026-10-28) — so a list that answers 200 may still hold duplicates.
+**A repeated value code.** Listing the same code twice for one variable — `valueCodes[Region]=0301,0301`, or `["0301", "0301"]` in a POST body — returns 500 with an **empty body**, not a 400 with a diagnostic. Two identical codes are enough. Verified on all three installations 2026-09-09 (SSB `0301,0301`, SCB `2023,2023`, Latvia `2020M01,2020M01`), in both GET and POST. Which variables fail varies: at SCB only `Tid` and `ContentsCode` give 500, while duplicates in `Region`, `Alder` and `Kon` are silently dropped (TAB744, 2026-11-26) — so a list that answers 200 may still hold duplicates. Oslo kommune drops duplicates in every variable tried (`år`, `bosted`, `statistikkvariabel`) and answers 200, GET and POST (2026-11-26).
 
 Overlap between an expression and a plain code is fine: `valueCodes[Tid]=2026,top(1)` answers 200 even when `top(1)` resolves to 2026 — only literal duplicates fail. Deduplicate before sending if you build the selection programmatically, e.g. by unioning code lists from several sources.
 
@@ -76,15 +77,15 @@ The installation is down or reloading. SSB, for instance, refreshes metadata at 
 
 ### Too many cells
 
-Cell count = product of number of values per variable. Solution: limit time with `top(N)`, limit region, use codelists for aggregation, select a specific metric value (the `role.metric` variable — often `ContentsCode` in Nordic installations), or omit variables with `elimination: true`.
+Cell count = product of number of values per variable. Solution: limit time with `top(N)`, limit region, use codelists for aggregation, select a specific metric value (the `role.metric` variable — `ContentsCode` at SSB and SCB, `statistikkvariabel` at Oslo kommune), or omit variables with `elimination: true`.
 
 **Tip:** Fetch `defaultselection` first — it is designed to stay within the cell limit.
 
 ### Empty or unexpected search results
 
 - Try alternative keywords or synonyms in the agency's language
-- Use `includeDiscontinued=true` for historical series — but a frozen table is often *not* flagged; compare `lastPeriod` with today (SCB TAB638 stops at 2024 with no `discontinued` field; SSB and SCB set the key only when it is `true`, Latvia never)
-- Check that non-ASCII letters were percent-encoded: a raw `ä` or `ø` in the URL gives 0 hits at SCB and Latvia (see the curl section above)
+- Use `includeDiscontinued=true` for historical series — but a frozen table is often *not* flagged; compare `lastPeriod` with today (SSB, SCB and Oslo kommune set the key only when it is `true`, Latvia never)
+- Check that non-ASCII letters were percent-encoded: a raw `ä` or `ø` in the URL gives 0 hits at SCB, Latvia and Oslo kommune (see the curl section above)
 - Check pagination: default `pageSize` is 20 and `page.totalElements` tells you how many hits you have not seen
 
 ### Special values in data
@@ -97,11 +98,11 @@ A body starting `CHARSET="ANSI";` or served as `application/octet-stream` is a *
 
 ### A `GET /data` with no selection returned "something"
 
-Not an error, and not the whole table: it is the table's default selection, verified 2026-08-30 and 2026-09-08. SSB 07459 returns `size [360, 1, 1]` — three of its five dimensions, `Kjonn` and `Alder` summed away. SCB TAB6471 returns `size [3, 1, 1, 1]` with `Region` **absent from `id` altogether**, because the default has an empty value list for it. Latvia IRS010m returns `id: ["TIME", "ContentsCode"]` where the metadata says `["ContentsCode", "TIME"]` — so index `value` by the `id` of the response you hold, never by the metadata's order. In every case the response says nothing about what is missing. Build the selection yourself.
+Not an error, and not the whole table: it is the table's default selection, verified 2026-08-30 (SSB) and 2026-11-26 (SCB). SSB 07459 returns `size [360, 1, 1]` — three of its five dimensions, `Kjonn` and `Alder` summed away. SCB TAB6396 returns `size [5, 1, 1, 1, 3]` with `Region` and `UtbildningsNiva` **absent from `id` altogether**, because the default has an empty value list for them. Its `id` also starts `["Fodelseregion", "ContentsCode", …]` where the metadata says `["Region", "Kon", "Alder", …]`, and Latvia reorders too — so index `value` by the `id` of the response you hold, never by the metadata's order. In every case the response says nothing about what is missing. Build the selection yourself.
 
 ### A search returns 0 hits for a word that is obviously in a title
 
-Truncation matches the *stemmed* index term. `population*` is 0 hits at Latvia and at SSB's English index; `popul*` finds 203 and 403. Swedish `folkmängd*` is 0 at SCB; `folkmäng*` finds 117. Truncate before the ending, or search the full word without a wildcard. A leading wildcard returns HTTP 500 at Latvia.
+Truncation matches the *stemmed* index term. `population*` is 0 hits at Latvia and at SSB's English index; `popul*` finds 203 and 403. Swedish `folkmängd*` is 0 at SCB; `folkmäng*` finds 117. A stem cut too long can also return *fewer* hits rather than none: Norwegian `folkemengde*` finds 2 at Oslo kommune, `folkemengd*` 12. Truncate before the ending, or search the full word without a wildcard. A leading wildcard returns HTTP 500 at Latvia and Oslo kommune.
 
 ### Data looks wrong over time
 

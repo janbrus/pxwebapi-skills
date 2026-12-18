@@ -33,7 +33,7 @@ svg.dg { --bg: #F3F5F8; --surface: #FFFFFF; --panel: #E8ECF1; --ink: #17202B; --
 </style>
 <rect width="960" height="1118" class="bg"/>
 <text x="16" y="30" class="title">generic-pxweb-v2-skill · workflow</text>
-<text x="944" y="30" text-anchor="end" class="r">v0.11.1 · drawn 2026-10-06</text>
+<text x="944" y="30" text-anchor="end" class="r">v0.12.0 · drawn 2026-10-06, updated 2026-11-26</text>
 <defs>
   <marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker>
   <marker id="f1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-hot"/></marker>
@@ -84,7 +84,7 @@ svg.dg { --bg: #F3F5F8; --surface: #FFFFFF; --panel: #E8ECF1; --ink: #17202B; --
 <text x="32" y="626">outputFormat=json-stat2 always: Latvia returns PX</text>
 <text x="32" y="644">GET: wrap comma expressions in [ ] · POST: bare</text>
 <text x="32" y="662">Time: top(N) or from() rather than fixed periods</text>
-<text x="32" y="680">Names from role: Tid or TIME, Region or AREA</text>
+<text x="32" y="680">Names from role: Tid, TIME or år; Region, AREA or bosted</text>
 <text x="32" y="700" class="r">codelists-and-filters.md · api-details.md</text>
 
 <line x1="246" y1="712" x2="246" y2="750" class="hot" marker-end="url(#f1h)"/>
@@ -117,13 +117,13 @@ svg.dg { --bg: #F3F5F8; --surface: #FFFFFF; --panel: #E8ECF1; --ink: #17202B; --
 <!-- API column -->
 <rect x="576" y="44" width="368" height="960" rx="8" class="panel"/>
 <text x="592" y="66" class="t">PxWebApi v2 installation</text>
-<text x="592" y="84" class="lbl">SSB · SCB · CSP (Latvia), verified 2026-09-08</text>
+<text x="592" y="84" class="lbl">SSB · SCB · CSP · Oslo kommune, verified 2026</text>
 <text x="592" y="102" class="r">api-details.md</text>
 
 <!-- Row: Step 1 -->
 <rect x="588" y="116" width="344" height="90" rx="5" class="box"/>
 <text x="600" y="138" class="m">GET /config</text>
-<text x="600" y="158" class="lbl">maxDataCells: 10 000 (CSP) to 800 000 (SSB)</text>
+<text x="600" y="158" class="lbl">maxDataCells: 10 000 (CSP) to 1 000 000 (Oslo)</text>
 <text x="600" y="176" class="lbl">dataFormats · languages · rate limit</text>
 <text x="600" y="194" class="lbl">sourceReferences: the agency’s own citation</text>
 <line x1="476" y1="149" x2="586" y2="149" class="wire" marker-end="url(#f1a)"/>
@@ -167,7 +167,7 @@ svg.dg { --bg: #F3F5F8; --surface: #FFFFFF; --panel: #E8ECF1; --ink: #17202B; --
 <rect x="588" y="924" width="344" height="70" rx="5" class="box"/>
 <text x="600" y="946" class="m">POST /savedqueries</text>
 <text x="600" y="966" class="m">GET /savedqueries/{id}/data</text>
-<text x="600" y="986" class="lbl">exists on all three installations</text>
+<text x="600" y="986" class="lbl">exists on all five installations</text>
 <line x1="476" y1="957" x2="586" y2="957" class="wire" marker-end="url(#f1a)"/>
 <text x="532" y="951" text-anchor="middle" class="lbl">selection</text>
 <line x1="588" y1="973" x2="478" y2="973" class="wire" marker-end="url(#f1a)"/>

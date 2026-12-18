@@ -1,4 +1,4 @@
-# Holder generic-pxweb-v2-skill.zip synkron med arbeidstreet.
+# Holder generic-pxweb-v2-skill.zip synkron med arbeidstreet, og generic-pxweb-v2-skill.skill byte-lik zip-en.
 #
 # Den generiske v2-skillen har skjematiske eksempler ({base_url}, {id}) og derfor
 # ingen eksempelsjekker; workflowen dekker bare zip-synk.
@@ -11,8 +11,10 @@ on:
       - 'pxwebapi-v2-generic-skill/README.md'
       - 'pxwebapi-v2-generic-skill/CHANGELOG.md'
       - 'pxwebapi-v2-generic-skill/references/**'
+      - 'pxwebapi-v2-generic-skill/tools/**'
       - 'pxwebapi-v2-generic-skill/scripts/**'
       - 'pxwebapi-v2-generic-skill/generic-pxweb-v2-skill.zip'
+      - 'pxwebapi-v2-generic-skill/generic-pxweb-v2-skill.skill'
       - '.github/workflows/check-v2-generic-zip.yaml'
       - 'LICENSE'
   pull_request:
@@ -21,8 +23,10 @@ on:
       - 'pxwebapi-v2-generic-skill/README.md'
       - 'pxwebapi-v2-generic-skill/CHANGELOG.md'
       - 'pxwebapi-v2-generic-skill/references/**'
+      - 'pxwebapi-v2-generic-skill/tools/**'
       - 'pxwebapi-v2-generic-skill/scripts/**'
       - 'pxwebapi-v2-generic-skill/generic-pxweb-v2-skill.zip'
+      - 'pxwebapi-v2-generic-skill/generic-pxweb-v2-skill.skill'
       - '.github/workflows/check-v2-generic-zip.yaml'
       - 'LICENSE'
   workflow_dispatch:
@@ -36,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Verify generic-pxweb-v2-skill.zip matches working tree
+      - name: Verify generic-pxweb-v2-skill.zip matches working tree and generic-pxweb-v2-skill.skill matches the zip
         run: |
           bash scripts/build_zip.sh /tmp/fresh.zip
           mkdir /tmp/committed /tmp/fresh
@@ -44,3 +48,5 @@ jobs:
           unzip -q /tmp/fresh.zip -d /tmp/fresh
           diff -r /tmp/committed /tmp/fresh \
             || { echo '::error::pxwebapi-v2-generic-skill/generic-pxweb-v2-skill.zip er utdatert — kjør scripts/build_zip.sh i skillmappa og sjekk inn ny zip'; exit 1; }
+          cmp generic-pxweb-v2-skill.zip generic-pxweb-v2-skill.skill \
+            || { echo '::error::pxwebapi-v2-generic-skill/generic-pxweb-v2-skill.skill er ikke lik zip-en. Kjør scripts/build_zip.sh i skillmappa og sjekk inn begge'; exit 1; }

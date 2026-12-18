@@ -13,29 +13,35 @@ Standard är `json-stat2`. Välj annat format med `outputFormat` på `/tables/{i
 
 ## Till Excel
 
-Hämta csv med semikolon och texter, och ange Latin-1 och punkt som decimaltecken vid importen:
+Hämta `xlsx` och lägg alltid `Tid` i `stub`, tillsammans med variablerna med många valda värden, till exempel `stub=Region,Tid`, så att tabellhuvudet får högst 16 kolumner. Antalet kolumner är produkten av antalet valda värden i variablerna utanför `stub`. I KPI-tabellen har bara `Tid` flera värden:
 
 ```
-https://statistikdatabasen.scb.se/api/v2/tables/TAB6471/data?valueCodes[Region]=0180&valueCodes[Alder]=TotSA&valueCodes[Kon]=1,2&valueCodes[ContentsCode]=000007SF&valueCodes[Tid]=top(2)&outputFormat=csv&outputFormatParams=SeparatorSemicolon,UseTexts
+https://statistikdatabasen.scb.se/api/v2/tables/TAB6596/data?valueCodes[ContentsCode]=00000808&valueCodes[Tid]=top(12)&stub=Tid&outputFormat=xlsx
 ```
 
-Ska tabellen pivoteras i Excel: lägg alla variabler i `stub`, se «`heading` och `stub`».
+Talen är numeriska celler med talformat (`0.00` för två decimaler), så Excel visar decimaltecknet efter sin egen språkinställning. `..` och andra tecken står som text, och teckenförklaringen, tabellens noter, kontaktperson, källa och senaste uppdatering följer med under tabellen. Utan parametrar ger xlsx texter; `UseCodes` ger koder.
+
+xlsx svarar 500 med tom body i två fall:
+- **Ingen vald variabel i förspalten.** Det händer när tabellens `extension.px.stub` är tom, som i KPI-tabellen TAB6596, och när alla förspaltens variabler är utelämnade.
+- **Fler än 16 384 kolumner**, Excels gräns. Det händer till exempel med alla regioner, åldrar och kön från TAB6471 och bara `stub=Tid`.
+
+Ska data bli en pivottabell i Excel: hämta csv i långt format med `SeparatorSemicolon,UseTexts`, se «`heading` och `stub`», och ange Latin-1 och punkt som decimaltecken vid importen. I xlsx i långt format har arket ingen rubrikrad, och förspaltens texter står bara på första raden i varje block.
 
 ## CSV: teckenkodning och decimaler
 
-CSV kommer som `text/csv; charset=iso-8859-1` (Latin-1), inte UTF-8, och html likaså. Decimaltecknet är alltid punkt, oavsett `lang`. I Python: `pd.read_csv(url, sep=";", encoding="latin-1")` med `SeparatorSemicolon`, eller `requests`-svarets `.text`, som läser teckenkodningen ur headern.
+CSV kommer som `text/csv; charset=iso-8859-1` (Latin-1), inte UTF-8, och html likaså. Decimaltecknet i csv är alltid punkt, oavsett `lang`. html följer `lang`: komma med `sv`, punkt med `en`. I Python: `pd.read_csv(url, sep=";", encoding="latin-1")` med `SeparatorSemicolon`, eller `requests`-svarets `.text`, som läser teckenkodningen ur headern.
 
 ## `outputFormatParams`: koder och texter, titel, avgränsare
 
 Gäller bara `csv`, `html` och `xlsx`. Tillsammans med `json-stat2` ger de 400 `Unsupported output format`.
 
-- `UseCodes` — koder (standard)
-- `UseTexts` — texter, även i kolumnrubrikerna
-- `UseCodesAndTexts` — båda, som «kod - text» i samma cell
+- `UseCodes` — koder (standard i csv)
+- `UseTexts` — texter, även i kolumnrubrikerna (standard i xlsx och html)
+- `UseCodesAndTexts` — båda i samma cell, som «kod - text» i csv och «kod text» i xlsx och html
 - `IncludeTitle` — tabelltiteln som första rad
 - `SeparatorTab` / `SeparatorSpace` / `SeparatorSemicolon` — avgränsare (standard: komma)
 
-Utan parametrar blir det alltså koder, ingen titel och komma. Flera parametrar ges som upprepad parameter eller kommaseparerade i en, och skiftläget spelar ingen roll. SCB:s regiontexter har redan koden (`0180 Stockholm`), så `UseCodesAndTexts` ger `0180 - 0180 Stockholm`. För `Region` räcker `UseTexts`.
+Utan parametrar ger csv alltså koder, ingen titel och komma; xlsx och html ger texter. Flera parametrar ges som upprepad parameter eller kommaseparerade i en, och skiftläget spelar ingen roll. SCB:s regiontexter har redan koden (`0180 Stockholm`), så `UseCodesAndTexts` ger `0180 - 0180 Stockholm` i csv. För `Region` räcker `UseTexts`.
 
 ## `heading` och `stub`: pivotering, långt format, `placement` i POST
 

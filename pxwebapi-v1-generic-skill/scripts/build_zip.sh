@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bygg generic-pxweb-v1-skill.zip — distribusjonspakken med toppmappe generic-pxweb-v1-skill/.
+# Bygg generic-pxweb-v1-skill.zip og generic-pxweb-v1-skill.skill — distribusjonspakken med toppmappe generic-pxweb-v1-skill/.
 #
 # Kun brukervendte filer pakkes: SKILL.md, README.md, CHANGELOG.md, references/
 # og LICENSE. LICENSE (MIT) ligger i repo-roten og gjelder hele repoet; MIT krever
@@ -44,4 +44,12 @@ find "$tmp" -type f \( -name '*.md' -o -name LICENSE \) -exec sed -i 's/\r$//' {
 
 rm -f "$out"
 (cd "$tmp" && zip -X -q -r "$out" generic-pxweb-v1-skill)
-echo "Bygget $out (${#files[@]} filer)"
+# Claude desktop tar imot både .zip og .skill, også når en skill oppdateres
+# (testet 2026-12-15; 2026-12-07 tok oppdateringen bare .skill).
+# .skill er den samme zip-en med Anthropics endelse. Den kopieres fra samme
+# bygg og blir derfor byte-lik (zip lagrer filtider, så to bygg blir ikke like).
+case "$out" in
+  *.zip) cp "$out" "${out%.zip}.skill"
+         echo "Bygget $out og ${out%.zip}.skill (${#files[@]} filer)" ;;
+  *)     echo "Bygget $out (${#files[@]} filer)" ;;
+esac

@@ -4,6 +4,13 @@ Hva som er annerledes for deg som bruker skillen, nyeste først. Gjeldende versj
 
 Hva som er verifisert, hvor og når, står i vedlikeholderens logg, [`DEVLOG.md`](https://github.com/janbrus/pxwebapi-skills/blob/main/ssb-pxwebapi-v2-skill/DEVLOG.md). Den ligger i repoet, ikke i zip-en.
 
+## 1.7.1 — 2026-12-14
+
+- **Rettet:** til Excel henter Claude nå xlsx med `Tid` og variablene med mange verdier i `stub`, f.eks. `stub=Region,Tid`, så tabellen får høyst 16 kolonner. Uten `stub` svarte xlsx 500 når ingen valgt variabel står i forspalten, for eksempel for landstall der `Region` er utelatt. Over Excels grense på 16 384 kolonner svarer xlsx også 500. Kortinstruksen for gratisbrukere sier det samme.
+- **Rettet:** xlsx gir tekster uten `outputFormatParams`. Bare csv gir koder.
+- **Rettet:** desimaltegnet er punktum i csv og px. html følger `lang`, med komma på norsk.
+- Pakken finnes nå også som `ssb-pxwebapi-v2-skill.skill`. Det er den samme fila som `.zip`, og begge kan brukes i Claude.
+
 ## 1.7.0 — 2026-11-11
 
 - Nytt: kall fra en nettside. En JSON-POST koster 2 kall, fordi CORS-preflighten telles, og JavaScript kan ikke lese `x-ratelimit-*`. Bruk GET så lenge URL-en er kort nok.

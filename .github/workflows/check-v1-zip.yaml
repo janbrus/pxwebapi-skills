@@ -1,4 +1,4 @@
-# Holder generic-pxweb-v1-skill.zip synkron med arbeidstreet.
+# Holder generic-pxweb-v1-skill.zip synkron med arbeidstreet, og generic-pxweb-v1-skill.skill byte-lik zip-en.
 #
 # v1-skillen har ingen live-sjekkere (den ville trengt POST-støtte og en
 # installasjonsliste — se CLAUDE.md), så denne workflowen dekker bare zip-synk.
@@ -15,6 +15,7 @@ on:
       - 'pxwebapi-v1-generic-skill/references/**'
       - 'pxwebapi-v1-generic-skill/scripts/**'
       - 'pxwebapi-v1-generic-skill/generic-pxweb-v1-skill.zip'
+      - 'pxwebapi-v1-generic-skill/generic-pxweb-v1-skill.skill'
       - '.github/workflows/check-v1-zip.yaml'
       - 'LICENSE'
   pull_request:
@@ -25,6 +26,7 @@ on:
       - 'pxwebapi-v1-generic-skill/references/**'
       - 'pxwebapi-v1-generic-skill/scripts/**'
       - 'pxwebapi-v1-generic-skill/generic-pxweb-v1-skill.zip'
+      - 'pxwebapi-v1-generic-skill/generic-pxweb-v1-skill.skill'
       - '.github/workflows/check-v1-zip.yaml'
       - 'LICENSE'
   workflow_dispatch:
@@ -38,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Verify generic-pxweb-v1-skill.zip matches working tree
+      - name: Verify generic-pxweb-v1-skill.zip matches working tree and generic-pxweb-v1-skill.skill matches the zip
         run: |
           bash scripts/build_zip.sh /tmp/fresh.zip
           mkdir /tmp/committed /tmp/fresh
@@ -46,3 +48,5 @@ jobs:
           unzip -q /tmp/fresh.zip -d /tmp/fresh
           diff -r /tmp/committed /tmp/fresh \
             || { echo '::error::pxwebapi-v1-generic-skill/generic-pxweb-v1-skill.zip er utdatert — kjør scripts/build_zip.sh i skillmappa og sjekk inn ny zip'; exit 1; }
+          cmp generic-pxweb-v1-skill.zip generic-pxweb-v1-skill.skill \
+            || { echo '::error::pxwebapi-v1-generic-skill/generic-pxweb-v1-skill.skill er ikke lik zip-en. Kjør scripts/build_zip.sh i skillmappa og sjekk inn begge'; exit 1; }

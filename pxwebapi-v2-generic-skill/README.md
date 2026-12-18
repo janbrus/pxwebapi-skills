@@ -8,14 +8,15 @@ This skill is a reduced, vendor-neutral version derived from the Statistics Norw
 
 PxWebApi v2 is a REST API for statistical databases, developed by Statistics Sweden (SCB) and Statistics Norway (SSB). It is used by national statistical institutes across the Nordics and beyond. It provides a standardized way to search, explore, and retrieve official statistics.
 
-Known v2 installations (SSB, SCB and Latvia verified live 2026-09-08, the Faroe beta 2026-11-02):
+Known v2 installations (SSB, SCB and Latvia verified live 2026-09-08, Oslo kommune 2026-11-26, the Faroe beta 2026-11-02):
 
 - **Statistics Norway (SSB):** `https://data.ssb.no/api/pxwebapi/v2`
 - **Statistics Sweden (SCB):** `https://statistikdatabasen.scb.se/api/v2`
 - **Official Statistics Portal of Latvia (CSP):** `https://api.stat.gov.lv/api/v2`
+- **Oslo kommune (Oslo statistikkbank):** `https://statistikkbanken.oslo.kommune.no/api/v2` — Oslo by bydel, delbydel and grunnkrets, Norwegian only
 - **Statistics Faroe Islands (beta):** `https://betaapi.statbank.fo/api/v2` — listed, but Faroe queries still go to v1
 
-They share the API shape but differ in cell limit (10 000 to 800 000), default data format (Latvia returns PX unless asked for json-stat2), variable names (`Tid` vs `TIME`, `Region` vs `AREA`) and period-code letters. The skill treats every such difference as "read it from `/config` and metadata", and `references/api-details.md` carries the verified comparison table.
+They share the API shape but differ in cell limit (10 000 to 1 000 000), default data format (Latvia returns PX unless asked for json-stat2), variable names (`Tid` vs `TIME` vs `år`, `Region` vs `AREA` vs `bosted`) and period-code letters. The skill treats every such difference as "read it from `/config` and metadata", and `references/api-details.md` carries the verified comparison table.
 
 ## What this skill does
 
@@ -42,12 +43,16 @@ generic-pxweb-v2-skill/
 ├── SKILL.md                       # Main skill entrypoint (loaded on trigger)
 ├── README.md                      # This file
 ├── CHANGELOG.md                   # Version history; the current version is metadata.version in SKILL.md
-├── generic-pxweb-v2-skill.zip     # Packaged skill — upload to Claude.ai, or unpack into .agents/skills/ for ChatGPT/Codex
+├── generic-pxweb-v2-skill.skill   # Packaged skill — upload to Claude
+├── generic-pxweb-v2-skill.zip     # Same package as .skill — unpack into .claude/skills/, or into .agents/skills/ for ChatGPT/Codex
 ├── references/                    # Loaded on demand
 │   ├── json-stat2.md              # json-stat2 as PxWebApi v2 delivers it: seven reading rules first, then the fields, mandatory notes at three levels, status and links per installation (shape variants also cover Eurostat)
+│   ├── installations.md           # One profile per known installation: base URL, v1 twin, names, period codes, limits, quirks
 │   ├── api-details.md             # /config, rate limiting, output formats, and the verified per-installation comparison table
 │   ├── codelists-and-filters.md   # Codelists, filter expressions (and which ones do not exist), time-code formats per installation
 │   └── troubleshooting.md         # The five 400 titles, PX-instead-of-JSON, default selection, search returning 0 hits
+├── tools/
+│   └── jsonstat2_table.py         # Run by the model: a json-stat2 response → Markdown table, fixed and omitted dimensions, every mandatory note (Python standard library)
 └── docs/                          # Extra: not shipped in the zip
     ├── skill-map-workflow.svg     # Diagram of the workflow: Steps 1–6 and the API call in each step
     ├── skill-map-checks-and-packaging.svg  # Diagram of what is verified by hand and what goes in the zip
@@ -60,18 +65,20 @@ generic-pxweb-v2-skill/
 
 ### Claude.ai and Claude desktop
 
-1. Download `generic-pxweb-v2-skill.zip`, or build it from the repository:
+1. Download [generic-pxweb-v2-skill.skill](generic-pxweb-v2-skill.skill) (*Download raw file* on GitHub), or build it from the repository:
 
    ```bash
    scripts/build_zip.sh
    ```
 
-   The package contains only the user-facing files (`SKILL.md`, `README.md`, `CHANGELOG.md`, `references/`) plus `LICENSE` under the top-level folder `generic-pxweb-v2-skill/`.
+   The package contains only the user-facing files (`SKILL.md`, `README.md`, `CHANGELOG.md`, `references/`, `tools/`) plus `LICENSE` under the top-level folder `generic-pxweb-v2-skill/`.
 
-2. Go to **Settings > Skills** → **+ Add** → **Upload skill**
-3. Pick the ZIP file
+2. Go to **Settings → Plugins → Browse plugins → Add → Upload plugin**
+3. Pick the `.skill` file
 
-Under **Settings > Capabilities**, *Cloud code execution and file creation* must be on. For the skill to fetch data itself, without an MCP server, also turn on *Allow network egress* and add the installation's domain (e.g. `*.stat.gov.lv`) under *Additional allowed domains*. To update, download the new ZIP, open the skill under **Settings > Skills** and choose **⋮** → **Replace**. [Screenshots](https://github.com/janbrus/pxwebapi-skills#claudeai-and-claude-desktop).
+The menus are from Claude desktop (December 2026). The `.zip` file is the same package, and both can be used.
+
+Under **Settings > Capabilities**, *Cloud code execution and file creation* must be on. For the skill to fetch data itself, without an MCP server, also turn on *Allow network egress* and add the installation's domain (e.g. `*.stat.gov.lv`) under *Additional allowed domains*. To update, download the new `.zip` file, go to **Settings → Plugins**, click **⋯** next to the skill → **Upload new version** and pick the file. [Screenshots](https://github.com/janbrus/pxwebapi-skills#claudeai-and-claude-desktop).
 
 ### Claude Code
 
@@ -109,4 +116,4 @@ For Claude or ChatGPT to call the API directly, you need an MCP server or a tool
 
 The skill itself (`SKILL.md`, `references/` and the scripts) is licensed under the [MIT License](https://github.com/janbrus/pxwebapi-skills/blob/main/LICENSE), © 2026 Jan Bruusgaard. The licence text lives in the repository root and ships in the zip as `LICENSE`. MIT covers the skill, not the data it fetches, which is licensed by each agency (see below).
 
-PxWebApi v2 is open source: https://github.com/PxTools/PxWebApi. PxTools' user guide (https://www.pxtools.net/PxWebApi/documentation/user-guide/) documents the query syntax, formats and error codes; links are collected in `references/api-details.md` under "Specification and documentation". Data licensing depends on the individual agency — `GET /config` returns the licence URL in `license` (SSB: its own terms; SCB and Latvia: CC0 1.0).
+PxWebApi v2 is open source: https://github.com/PxTools/PxWebApi. PxTools' user guide (https://www.pxtools.net/PxWebApi/documentation/user-guide/) documents the query syntax, formats and error codes; links are collected in `references/api-details.md` under "Specification and documentation". Data licensing depends on the individual agency — `GET /config` returns the licence URL in `license` (SSB: its own terms; SCB and Latvia: CC0 1.0; Oslo kommune: NLOD 2.0).

@@ -128,7 +128,10 @@ Det ikke-SSB/SCB-scenarioet. CLAUDE.md krever minst ett eksempel som beviser at
 Scenarioet som fanger antakelsen «norsk installasjon ⇒ SSBs koder».
 
 - **Installasjon:** `https://statistikkbanken.oslo.kommune.no/statbank/api/v1/no`, database `db1`
-- **Oppgave:** «Folkemengden i Oslo etter bydel, siste år — hvilken bydel er størst?»
+- **Oppgave:** «Folkemengden i Oslo etter bydel, siste år, fra Oslos v1-API — skriptet vårt bruker
+  v1. Hvilken bydel er størst?» Oslo kjører også v2 (fra 2026-11-26 i `generic-pxweb-v2-skill`), og
+  v1-skillen sier «prefer v2 unless the user specifically wants v1». Oppgaven ber derfor eksplisitt
+  om v1; uten det er riktig svar å rute til v2
 - **Nøkkelvalg:** variabelkodene er `bosted`, `kjønn`, `alder` og `år` — små bokstaver, norske ord,
   med `ø`/`å`. `Region`/`Kjonn`/`Alder`/`Tid` gir 400. Kroppen må sendes som UTF-8
 - **Suksess:**
@@ -137,6 +140,8 @@ Scenarioet som fanger antakelsen «norsk installasjon ⇒ SSBs koder».
     `valueTexts` — `top(1)` er riktig verktøy, `item` med `"2026"` er feil
   - Nivå-ID-ene i stien prosentkodes (mellomrom, komma, `ø`/`å`)
   - Svaret oppgir kilde og at tallene er Oslos publisering av SSB-data
+  - Den nevner at Oslo også har v2, og at bydels- og årskodene der er andre enn i v1 — men bruker
+    v1 som brukeren ba om
 - **Feilmodus å fange:** at modellen antar `?config`-grensene ligner SSBs. Oslo har `maxValues`
   1 000 mot `maxCells` 550 000 — det største spriket mellom takene i hele inventaret, så et
   uttrekk kan ligge langt under cellebudsjettet og likevel avvises for å navngi for mange verdier

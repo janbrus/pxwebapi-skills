@@ -3,6 +3,8 @@
 # Workflowen lå tidligere i ssb-pxwebapi-v2-skill/.github/ og kjørte derfor aldri —
 # GitHub Actions leser bare .github/workflows/ i repo-roten. Skriptene den kaller
 # antar at skillmappa er arbeidskatalog, derfor working-directory nedenfor.
+#
+# zip-sync sjekker i tillegg med cmp at ssb-pxwebapi-v2-skill.skill er byte-lik zip-en.
 name: Validate ssb-pxwebapi-v2-skill
 
 on:
@@ -16,6 +18,7 @@ on:
       - 'ssb-pxwebapi-v2-skill/docs/**'
       - 'ssb-pxwebapi-v2-skill/scripts/**'
       - 'ssb-pxwebapi-v2-skill/ssb-pxwebapi-v2-skill.zip'
+      - 'ssb-pxwebapi-v2-skill/ssb-pxwebapi-v2-skill.skill'
       - '.github/workflows/check-tables.yaml'
       - 'LICENSE'
   pull_request:
@@ -28,6 +31,7 @@ on:
       - 'ssb-pxwebapi-v2-skill/docs/**'
       - 'ssb-pxwebapi-v2-skill/scripts/**'
       - 'ssb-pxwebapi-v2-skill/ssb-pxwebapi-v2-skill.zip'
+      - 'ssb-pxwebapi-v2-skill/ssb-pxwebapi-v2-skill.skill'
       - '.github/workflows/check-tables.yaml'
       - 'LICENSE'
   workflow_dispatch:
@@ -60,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Verify ssb-pxwebapi-v2-skill.zip matches working tree
+      - name: Verify ssb-pxwebapi-v2-skill.zip matches working tree and ssb-pxwebapi-v2-skill.skill matches the zip
         run: |
           bash scripts/build_zip.sh /tmp/fresh.zip
           mkdir /tmp/committed /tmp/fresh
@@ -68,3 +72,5 @@ jobs:
           unzip -q /tmp/fresh.zip -d /tmp/fresh
           diff -r /tmp/committed /tmp/fresh \
             || { echo '::error::ssb-pxwebapi-v2-skill/ssb-pxwebapi-v2-skill.zip er utdatert — kjør scripts/build_zip.sh i skillmappa og sjekk inn ny zip'; exit 1; }
+          cmp ssb-pxwebapi-v2-skill.zip ssb-pxwebapi-v2-skill.skill \
+            || { echo '::error::ssb-pxwebapi-v2-skill/ssb-pxwebapi-v2-skill.skill er ikke lik zip-en. Kjør scripts/build_zip.sh i skillmappa og sjekk inn begge'; exit 1; }

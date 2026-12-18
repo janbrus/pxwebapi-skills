@@ -4,6 +4,24 @@ What is different for users of the skill, newest first. The current version is i
 
 What was verified, on which installations and when, is in the maintainer's log, [`DEVLOG.md`](https://github.com/janbrus/pxwebapi-skills/blob/main/pxwebapi-v2-generic-skill/DEVLOG.md). It is in the repository, not in the ZIP.
 
+## 0.12.0 — 2026-12-14
+
+- New installation: Oslo kommune's statistikkbank (`statistikkbanken.oslo.kommune.no/api/v2`), with Oslo figures by bydel, delbydel and grunnkrets. It has its own column in the comparison table, and the skill triggers on it. It uses neither SSB's codes nor those of Oslo's own v1 API. Its variable codes are Norwegian words such as `år` and `statistikkvariabel`, which must be percent-encoded in a GET URL. The answer cites Oslo kommune together with the table's own source, often SSB.
+- New: always select the metric variable, even when it may be left out. Where it is eliminable, leaving it out returns one measure without its unit, its decimals or its mandatory notes.
+- New: `references/installations.md`, with one profile per known installation: base URL, the v1 twin and what changed, names, period codes, limits and quirks. Claude reads it before querying an installation. `SKILL.md` now gives one example per difference instead of listing every installation, so it does not grow with each new one.
+- `SKILL.md` is about a sixth shorter. Examples and evidence that already sit in `references/` are pointers now. Saved queries moved to `references/api-details.md`: a GET URL with `top(N)` or `from()` is usually enough.
+- New: a five-point check for an installation the skill does not know, such as a newly migrated agency or a municipality, made before the first data call.
+- New: a short guide for moving from v1 to v2. The v2 API may be on another host, and the same table can have other codes in v2. The full translation of v1 requests is in `generic-pxweb-v1-skill`.
+- Statistics Sweden (SCB) closes its v1 API at the turn of 2026/2027. The SCB profile says so, and how to find the table from an old v1 script in v2.
+- New: `timeUnit: Other` can also mean school years, rolling intervals or irregular years, not only codes that are not periods. `decimals: -1` means no value is set. One more 400 title, `Unsupported language`, is listed.
+- New: `tools/jsonstat2_table.py`, which Claude runs on a saved data response when Python is available.
+  - It prints the table with the API's decimals and lists the dimensions that are fixed or left out.
+  - It prints every mandatory note at the table, variable and value level, and the answer shows them all.
+  - It warns when the agency marks figures as not to be summed, and when the measure was left out of the selection.
+  - It uses the Python standard library only.
+- xlsx: since its version 2.8, SCB's data cells are numbers too, and xlsx gives texts without `outputFormatParams` (csv gives codes). Always put the time variable in `stub`, with the variables that have many values (`stub=Region,Tid`), so the sheet has at most 16 columns. With no selected variable in `stub`, SSB, SCB and Oslo kommune answer 500, and above Excel's 16 384 columns SSB and SCB do too. A pivot table still goes via csv in long form.
+- The package now also comes as `generic-pxweb-v2-skill.skill`. It is the same file as the `.zip`, and both can be used in Claude.
+
 ## 0.11.5 — 2026-11-02
 
 - Statistics Faroe Islands' v2 beta (`betaapi.statbank.fo/api/v2`) is listed, with its own column in the comparison table. Faroe queries still go to v1 until the beta is in production.
@@ -22,7 +40,7 @@ What was verified, on which installations and when, is in the maintainer's log, 
 
 ## 0.11.2 — 2026-10-14
 
-- **Corrected: mandatory notes can sit at three levels.** Besides the table's notes, SCB flags notes per variable (`Alder` in TAB6471) and per value (`categoryNoteMandatory`). The answer should show all of them.
+- **Corrected: mandatory notes can sit at three levels.** Besides the table's notes, SCB flags notes per variable (`Alder` in a population table) and per value (`categoryNoteMandatory`). The answer should show all of them.
 - **Corrected: percent-encode non-ASCII letters in the URL.** A raw `ä` or `ī` returns 0 hits at SCB and Latvia, and a raw `ø` returns 400 at SSB.
 - **Corrected:** `discontinued` is never set in metadata or data, and on a search hit it appears only when `true` (never at Latvia). The PX elimination forms are now written correctly, and `copyright` in `extension.px` is `false` at all three installations.
 - New: `references/json-stat2.md` starts with seven reading rules, and says per installation what `link` and `extension.px` carry.

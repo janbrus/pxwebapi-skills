@@ -86,6 +86,12 @@ Fra en nettleser koster en JSON-POST 2 kall, fordi CORS-preflighten også telles
 
 Overlapp mellom et uttrykk og en enkeltkode er derimot uproblematisk: `valueCodes[Tid]=2026,top(1)` gir 200 selv når `top(1)` også er 2026 — det er bare bokstavelig like koder som feiler. Bygger du seleksjonen programmatisk (fra en løkke, en fil eller en union av flere kilder), dedupliser lista før du sender den.
 
+**xlsx uten valgt variabel i forspalten, eller for bred.** `outputFormat=xlsx` svarer 500 med tom body i to tilfeller:
+- Ingen av de valgte variablene står i `stub`: tabellens `extension.px.stub` er tom, eller alle forspaltevariablene er utelatt (landstall fra 07459 med bare `ContentsCode` og `Tid`). Samme hos SCB og Oslo kommune (2026-12-09).
+- Tabellhodet får over 16 384 kolonner, som er Excels grense (07459 med alle regioner, kjønn og aldre og bare `stub=Tid`).
+
+Legg `Tid` og variablene med mange verdier i `stub`, f.eks. `stub=Region,Tid`. Se «xlsx: anbefalt til Excel» i `output-formats.md`.
+
 **Ukjent kodeliste-ID i `GET /codelists/{id}`** gir også 500 med tom body, ikke 404 — også når bare store/små bokstaver er feil (`agg_kommfylker`). I en dataspørring gir samme feil 400 `Non-existent codelist`. Verifisert 2026-10-10.
 
 ### 503 Service Unavailable
