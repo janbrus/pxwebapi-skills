@@ -30,21 +30,23 @@ Det kaller ikke API-et selv. Da trengs et verktøy som kan sende HTTP GET og POS
 
 Skillene krever en del ressurser (tokens). Derfor er det også en [`instruks-kort.md`](ssb-pxwebapi-v2-skill/docs/instruks-kort.md) for gratisversjoner og verktøy som ikke støtter skills. Hver skill har egen README med detaljer for sin skill og en kort `CHANGELOG.md` med hva som er nytt. En språkmodell tolker spørringene og kan velge feil tabell, variabel eller periode. Brukeren må kontrollere tallene mot kilden. 
 
+Eksempel på figur laget med skill
+
 ![Eksempel på figur, sysselsatte 40-55 år](docs/img/sysselsatte.png)
 
 ## Installasjon
 
 ### Claude.ai og Claude desktop
 
-**1. Installer.** Åpne `.zip`-fila i skillens mappe på GitHub og klikk *Download raw file*. Gå så til **Settings → Plugins → Browse plugins → Add → Upload plugin**, og velg zip-filen.
+**1. Installer.** Åpne `.zip`-filen i skillens mappe på GitHub og klikk *Download raw file*. Gå så til ** Plugins → Add → Upload plugin**, og velg zip-filen.
 
-![Installere en skill: Download raw file på GitHub, deretter Settings → Plugins → Browse plugins → Add → Upload plugin i Claude](docs/img/claude-install-skill.png)
+![Installere en skill: Download raw file på GitHub, deretter Plugins → Add → Upload plugin i Claude](docs/img/claude-install-skill.png)
 
 **2. Slå på code execution og gi tilgang til API-et.** Under **Settings > Capabilities** må *Cloud code execution and file creation* være på, ellers virker ikke skills. Skal skillen hente data selv, slår du også på *Allow network egress* og legger byråets domene inn under *Additional allowed domains*: `*.ssb.no`, `*.scb.se` eller installasjonens domene. En lokal MCP-server i Claude Desktop kan kalle API-et fra din egen maskin. Da trenger du ikke dette. Se MCP.
 
-**Oppdatere skill**. Last ned den nye `.zip`-fila, gå til **Settings → Plugins**, klikk **⋯** ved skillen → **Upload new version** og velg fila.
+**Oppdatere skill**. Last ned den nye `.zip`-filen, gå til **Plugins**, klikk **⋯** ved skillen → **Upload new version** og velg filen.
 
-![Oppdatere en skill: Settings → Plugins, ⋯ ved skillen → Upload new version](docs/img/claude-replace-skill.png)
+![Oppdatere en skill: Plugins, ⋯ ved skillen → Upload new version](docs/img/claude-replace-skill.png)
 
 ### Andre plattformer
 
@@ -134,6 +136,8 @@ Skillene, skriptene og kodeeksemplene i repoet er lisensiert under [MIT-lisensen
 
 AI skills for the PxWeb APIs of Statistics Norway (SSB), Statistics Sweden (SCB) and other statistical agencies, plus code examples for PxWebApi v2. PxWeb is the software for statistical output databases used by most Nordic NSIs.
 
+With these skills, AI agents can fetch every figure live from NSIs, cites the table and shows the query so anyone can check it. Works also for most nordic statistical offices.
+
 A *skill* is knowledge only: a `SKILL.md` with workflow and rules, and reference files loaded on demand, in the open [Agent Skills](https://agentskills.io) format. It teaches Claude, ChatGPT, Deepseek and other AI tools that read such instructions how the API works, but does not call it — for that you need a tool that can send HTTP GET and POST: an MCP server, `curl` via Bash, or an R/Python client.
 
 | Skill (installed name)   | Folder                                                   | Covers                                                                                                                            | Language           | Version | Status |
@@ -145,11 +149,15 @@ A *skill* is knowledge only: a `SKILL.md` with workflow and rules, and reference
 | `ssb-chart`              | [ssb-chart-skill/](ssb-chart-skill/)                     | Charts in Statistics Norway's official style, from a json-stat2 response                                                          | Norwegian          | 1.5     | stable |
 | `ssb-histstat`           | [ssb-histstat-skill/](ssb-histstat-skill/)               | Statistics Norway's digitised historical statistics 1828–2010                                                                     | Norwegian          | 0.9.1   | beta   |
 
+Example
+
+![Example chart made by skills](docs/img/kt-dec26.png)
+
 The skills route to each other but never blend data: an answer comments only on the figures fetched in that conversation, and every `SKILL.md` opens with the rule **never state a number that was not fetched from the API in this conversation.** For a country without a dedicated skill, use the generic v2 skill if the installation runs PxWebApi v2 (`GET {base}/config` returns `apiVersion`), otherwise the generic v1 skill (URLs containing `/api/v0/` or `/api/v1/`).
 
 ### Claude.ai and Claude desktop
 
-**1. Install.** Open the `.skill` file in the skill's folder on GitHub and click *Download raw file*. It is built by `scripts/build_zip.sh`; don't pack the folder yourself, or repo-internal files come along. Then go to **Settings → Plugins → Browse plugins → Add → Upload plugin**, and pick the file. The menus are from Claude desktop (December 2026). The `.zip` file is the same package, and both can be used.
+**1. Install.** Open the `.skill` file in the skill's folder on GitHub and click *Download raw file*. It is built by `scripts/build_zip.sh`; don't pack the folder yourself, or repo-internal files come along. Then go to **Plugins → Add → Upload plugin**, and pick the file. The menus are from Claude desktop (December 2026). The `.zip` file is the same package, and both can be used.
 
 ![Installing a skill: Download raw file on GitHub, then Settings → Plugins → Browse plugins → Add → Upload plugin in Claude](docs/img/claude-install-skill.png)
 
@@ -157,9 +165,9 @@ The skills route to each other but never blend data: an answer comments only on 
 
 ![Settings > Capabilities: code execution, network egress and *.ssb.no under Additional allowed domains](docs/img/claude-allow-domain.png)
 
-**Update.** Download the new `.zip` file, go to **Settings → Plugins**, click **⋯** next to the skill → **Upload new version** and pick the file.
+**Update.** Download the new `.zip` file, go to **Plugins**, click **⋯** next to the skill → **Upload new version** and pick the file.
 
-![Updating a skill: Settings → Plugins, ⋯ next to the skill → Upload new version](docs/img/claude-replace-skill.png)
+![Updating a skill: → Plugins, ⋯ next to the skill → Upload new version](docs/img/claude-replace-skill.png)
 
 **Other platforms:** in Claude Code, unpack the zip into `~/.claude/skills/` (or `.claude/skills/` for one project); its top folder carries the *installed name* from the table. A symlink from a cloned repository stays current with `git pull`, but must use the installed name, which for most skills differs from the folder name. For ChatGPT and Codex, unpack the zip into `~/.codex/skills/` for all projects (Windows: `%USERPROFILE%\.codex\skills\`) or `.agents/skills/` for one project; the zip's top folder carries the installed name ([OpenAI's documentation](https://developers.openai.com/codex/skills/)). ChatGPT's `$skill-installer` fetches folders, not zips, and brings the repo-internal files along. 
 

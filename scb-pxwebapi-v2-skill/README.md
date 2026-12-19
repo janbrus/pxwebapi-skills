@@ -45,18 +45,18 @@ scb-pxwebapi-v2/
 
    Paketet innehåller endast de användarvända filerna (`SKILL.md`, `README.md`, `CHANGELOG.md`, `references/`) plus `LICENSE` under toppmappen `scb-pxwebapi-v2/`.
 
-2. Gå till **Settings → Plugins → Browse plugins → Add → Upload plugin**
+2. Gå till **Plugins → Add → Upload plugin**
 3. Välj `.skill`-filen
 
 Menyerna är från Claude desktop (december 2026). `.zip`-filen är samma paket, och båda kan användas.
 
-![Installera en skill: Download raw file på GitHub, sedan Settings → Plugins → Browse plugins → Add → Upload plugin i Claude](../docs/img/claude-install-skill.png)
+![Installera en skill: Download raw file på GitHub, sedan Settings → Plugins → Add → Upload plugin i Claude](../docs/img/claude-install-skill.png)
 
 Under **Settings > Capabilities** måste *Cloud code execution and file creation* vara på. Ska skillen hämta data själv, utan MCP-server, slår du också på *Allow network egress* och lägger till `*.scb.se` under *Additional allowed domains*. 
 
-För att uppdatera laddar du ner den nya `.zip`-filen, går till **Settings → Plugins**, klickar på **⋯** vid skillen → **Upload new version** och väljer filen.
+För att uppdatera laddar du ner den nya `.zip`-filen, går till **Plugins**, klickar på **⋯** vid skillen → **Upload new version** och väljer filen.
 
-![Uppdatera en skill: Settings → Plugins, ⋯ vid skillen → Upload new version](../docs/img/claude-replace-skill.png)
+![Uppdatera en skill: → Plugins, ⋯ vid skillen → Upload new version](../docs/img/claude-replace-skill.png)
 
 ### Claude Code
 

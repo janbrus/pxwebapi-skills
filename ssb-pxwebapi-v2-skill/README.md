@@ -59,14 +59,16 @@ ssb-pxwebapi-v2/
 ### Claude.ai og Claude desktop
 
 1. Last ned [ssb-pxwebapi-v2-skill.zip](ssb-pxwebapi-v2-skill.zip) (*Download raw file* på GitHub), eller bygg den fra Github-repoet med `scripts/build_zip.sh` (ikke pakk mappen selv — da følger repo-interne filer med)
-2. Gå til **Settings → Plugins → Browse plugins → Add → Upload plugin**
-3. Velg `.zip`-fila
+2. Gå til **Plugins → Add → Upload plugin**
+3. Velg `.zip`-filen
 
-Menyene er fra Claude desktop (desember 2026). `.skill`-fila er den samme pakken, og begge kan brukes.
+Menyene er fra Claude desktop (desember 2026). `.skill`-filen er den samme pakken, og begge kan brukes.
 
-![Installere en skill: Download raw file på GitHub, deretter Settings → Plugins → Browse plugins → Add → Upload plugin i Claude](../docs/img/claude-install-skill.png)
+![Installere en skill: Download raw file på GitHub, deretter  → Plugins → Add → Upload plugin i Claude](../docs/img/claude-install-skill.png)
 
-For å oppdatere laster du ned den nye `.zip`-fila, går til **Settings → Plugins**, klikker **⋯** ved skillen → **Upload new version** og velger fila. 
+**Oppdatere skill**
+
+For å oppdatere laster du ned den nye `.zip`-filen, går til **Settings → Plugins**, klikker **⋯** ved skillen → **Upload new version** og velger filen. 
 
 ![Oppdatere en skill: Settings → Plugins, ⋯ ved skillen → Upload new version](../docs/img/claude-replace-skill.png)
 
